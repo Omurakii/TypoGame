@@ -608,8 +608,85 @@ button:focus-visible,input:focus-visible{outline:3px solid rgba(114,230,177,.35)
 .event-overlay{position:fixed;inset:0;background:rgba(0,0,0,.78);display:none;align-items:center;justify-content:center;z-index:120;padding:20px}.event-panel{width:min(620px,94vw);max-height:88vh;overflow:auto;background:linear-gradient(145deg,#15382b,#081a14);border:2px solid var(--mint);border-radius:20px;padding:26px;box-shadow:0 28px 70px rgba(0,0,0,.55);text-align:center}.event-icon{font-size:62px}.event-title{color:var(--mint);margin:8px 0 15px}.event-copy{font-size:14px;color:var(--text2);line-height:1.8}.gift-result{font-size:22px;color:var(--gold);padding:20px;margin:16px 0;background:rgba(255,255,255,.05);border-radius:13px}.event-primary,.event-close{font-size:15px;min-height:48px;padding:11px 20px;margin:5px;cursor:pointer}.event-primary{background:var(--mint);border:0;color:#082016}.event-close{background:transparent;border:1px solid var(--border2);color:var(--text2)}.letter-list{display:flex;flex-direction:column;gap:10px;text-align:left}.letter-card{padding:15px;background:rgba(255,255,255,.055);border:1px solid var(--border);border-radius:12px}.letter-card.unread{border-color:var(--peach);background:rgba(255,171,159,.08)}.letter-subject{font-size:16px;color:var(--butter)}.letter-body{font-size:14px;color:var(--text2);line-height:1.75;margin-top:7px}.letter-date{font-size:11px;color:var(--text3);margin-top:8px}.today-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:15px 0}.today-card{padding:15px;background:rgba(255,255,255,.05);border-radius:12px}.today-label{font-size:12px;color:var(--text3)}.today-value{font-size:22px;color:var(--text);margin-top:5px}
 .forest-toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:500;padding:13px 18px;background:#123a2b;border:1px solid var(--mint);border-radius:12px;color:var(--text);font-size:14px;box-shadow:0 14px 38px rgba(0,0,0,.42);animation:bubblePop .2s ease-out}
 
+/* ── 세 가지 활동 모드 ── */
+.mode-ambience{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:.72;transition:background .45s ease,opacity .45s ease}
+#screen-game[data-mode="feed"] .mode-ambience{background:radial-gradient(circle at 50% 45%,rgba(255,185,118,.2),transparent 31%),linear-gradient(90deg,transparent,rgba(255,171,159,.05),transparent)}
+#screen-game[data-mode="walk"] .mode-ambience{background:linear-gradient(115deg,transparent 20%,rgba(123,235,164,.1) 45%,transparent 70%);background-size:180% 100%;animation:walkBreeze 5s linear infinite}
+#screen-game[data-mode="song"] .mode-ambience{background:radial-gradient(ellipse at 38% 35%,rgba(205,182,255,.2),transparent 29%),radial-gradient(ellipse at 62% 35%,rgba(142,215,244,.17),transparent 29%);animation:songLights 2.6s ease-in-out infinite alternate}
+@keyframes walkBreeze{to{background-position:-180% 0}}
+@keyframes songLights{to{opacity:1;filter:hue-rotate(22deg)}}
+
+.mode-stage{
+  --mode-accent:var(--peach);
+  --mode-progress:0%;
+  position:absolute;
+  top:calc(var(--status-bar-height,76px) + 11px);
+  left:50%;
+  z-index:8;
+  width:min(450px,48vw);
+  min-width:300px;
+  min-height:98px;
+  padding:11px 14px 10px;
+  transform:translateX(-50%);
+  border:1px solid color-mix(in srgb,var(--mode-accent) 58%,transparent);
+  border-radius:16px;
+  background:linear-gradient(145deg,rgba(5,25,19,.82),rgba(4,13,18,.78));
+  box-shadow:0 12px 30px rgba(0,0,0,.26),inset 0 1px rgba(255,255,255,.07);
+  backdrop-filter:blur(8px);
+  pointer-events:none;
+  transition:border-color .25s,box-shadow .25s;
+}
+.mode-stage[data-mode="walk"]{--mode-accent:var(--mint)}
+.mode-stage[data-mode="song"]{--mode-accent:var(--lavender)}
+.mode-stage-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.mode-stage-title{display:flex;align-items:center;gap:7px;color:var(--mode-accent);font-size:14px;font-weight:900}
+.mode-stage-title b{font-size:20px;line-height:1}
+.mode-stage-reward{padding:4px 8px;border:1px solid color-mix(in srgb,var(--mode-accent) 48%,transparent);border-radius:99px;color:var(--text2);font-size:11px;white-space:nowrap}
+.mode-activity{display:none;min-height:48px}
+.mode-stage[data-mode="feed"] .feed-activity,.mode-stage[data-mode="walk"] .walk-activity,.mode-stage[data-mode="song"] .song-activity{display:block}
+.activity-caption{margin-top:5px;color:var(--text2);font-size:11px;text-align:center}
+.activity-meter{height:7px;overflow:hidden;border-radius:99px;background:rgba(0,0,0,.38)}
+.activity-meter i{display:block;width:var(--mode-progress);height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--mode-accent),#fff3a0);box-shadow:0 0 12px var(--mode-accent);transition:width .18s ease}
+
+.feed-line{display:flex;align-items:center;justify-content:center;gap:9px;height:31px}
+.feed-basket,.feed-smile{font-size:24px}.feed-smile{animation:feedSmile 1.5s ease-in-out infinite}
+.food-trail{display:flex;gap:5px;padding:5px 9px;border-radius:99px;background:rgba(255,171,159,.08)}
+.food-piece{font-size:17px;opacity:.27;filter:grayscale(1);transform:translateY(2px) scale(.85);transition:.2s}
+.food-piece.ready{opacity:1;filter:none;transform:translateY(-2px) scale(1.12)}
+@keyframes feedSmile{50%{transform:scale(1.12)}}
+
+.walk-track{position:relative;height:31px;margin:0 10px 2px;border-bottom:4px dotted rgba(168,230,207,.45)}
+.walk-track::before{content:'🌲';position:absolute;left:-7px;bottom:-3px;font-size:26px}.walk-track::after{content:'🏡';position:absolute;right:-7px;bottom:-3px;font-size:24px}
+.walk-marker{position:absolute;left:var(--mode-progress);bottom:-8px;z-index:2;font-size:25px;transform:translateX(-50%);transition:left .2s ease;filter:drop-shadow(0 4px 4px rgba(0,0,0,.35))}
+.walk-leaves{position:absolute;inset:0;display:flex;align-items:flex-start;justify-content:space-around;color:var(--mint);font-size:13px;opacity:.72}
+
+.song-board{display:flex;align-items:flex-end;justify-content:center;gap:8px;height:31px}
+.song-note{display:grid;place-items:center;width:27px;height:24px;border-radius:8px;color:rgba(255,255,255,.28);background:rgba(205,182,255,.08);font-size:17px;transform:translateY(2px);transition:.18s}
+.song-note.hit{color:#fff4a8;background:rgba(205,182,255,.3);box-shadow:0 0 15px rgba(205,182,255,.48);transform:translateY(-4px) scale(1.12)}
+.song-combo{min-width:72px;color:var(--gold);font-size:12px;font-weight:900;text-align:center}
+.mode-stage.mode-complete{animation:modeComplete .8s ease}
+.mode-stage.mode-miss{animation:modeMiss .34s ease;border-color:var(--peach)}
+@keyframes modeComplete{0%,100%{transform:translateX(-50%) scale(1)}45%{transform:translateX(-50%) scale(1.035);box-shadow:0 0 36px color-mix(in srgb,var(--mode-accent) 45%,transparent)}}
+@keyframes modeMiss{25%{transform:translateX(calc(-50% - 5px))}65%{transform:translateX(calc(-50% + 5px))}}
+
+#screen-game[data-mode="walk"] .fairy-house-area{left:var(--walk-left,50%);transition:left .22s ease}
+#screen-game[data-mode="song"] .fairy-house-area #fairy-canvas{filter:drop-shadow(0 12px 18px rgba(0,0,0,.28)) drop-shadow(0 0 25px rgba(205,182,255,.58))}
+#screen-game[data-mode="feed"] .fairy-house-area #fairy-canvas{filter:drop-shadow(0 12px 18px rgba(0,0,0,.28)) drop-shadow(0 0 22px rgba(255,171,159,.42))}
+.fairy-house-area.mode-tick{animation:modeTick .28s ease}
+.fairy-house-area.song-tick{animation:songTick .32s ease}
+@keyframes modeTick{50%{transform:translateX(-50%) scale(1.035)}}
+@keyframes songTick{35%{transform:translateX(-50%) translateY(-5px) rotate(-2deg)}70%{transform:translateX(-50%) translateY(0) rotate(2deg)}}
+
+.mode-rule-strip{display:flex;align-items:center;gap:8px;margin:0 0 8px;padding:8px 11px;border:1px solid rgba(255,255,255,.1);border-radius:9px;color:var(--text2);background:rgba(255,255,255,.035);font-size:12px;line-height:1.4}
+.mode-rule-strip b{color:var(--mode-rule-color,var(--peach));white-space:nowrap}
+.mode-control{border-width:1px!important;transition:background .18s,border-color .18s,color .18s,box-shadow .18s,transform .18s}
+.mode-control.active{color:#071711!important;border-color:var(--mode-btn-color)!important;background:var(--mode-btn-color)!important;box-shadow:0 0 16px color-mix(in srgb,var(--mode-btn-color) 44%,transparent);transform:translateY(-1px)}
+.mode-control[data-mode="feed"]{--mode-btn-color:var(--peach)}
+.mode-control[data-mode="walk"]{--mode-btn-color:var(--mint)}
+.mode-control[data-mode="song"]{--mode-btn-color:var(--lavender)}
+
 @media(max-width:900px){
-  .fairy-cards{grid-template-columns:repeat(2,1fr);max-width:620px}.status-bar{gap:10px}.status-bar .sb-item:nth-child(3){display:none}.world-chip{top:78px}.garden-zone{width:34%;min-width:220px}.animal-zone{right:2%}.bottom-panel{padding:12px}.target-word-display{font-size:clamp(19px,4vw,27px)}.game-input{font-size:20px}.hk{font-size:11px}.hotkey-row{max-height:74px;overflow-y:auto}
+  .fairy-cards{grid-template-columns:repeat(2,1fr);max-width:620px}.status-bar{gap:10px}.status-bar .sb-item:nth-child(3){display:none}.world-chip{top:78px}.garden-zone{width:34%;min-width:220px}.animal-zone{right:2%}.bottom-panel{padding:12px}.target-word-display{font-size:clamp(19px,4vw,27px)}.game-input{font-size:20px}.hk{font-size:11px}.hotkey-row{max-height:74px;overflow-y:auto}.mode-stage{width:min(390px,52vw);min-width:270px;padding:9px 11px}.mode-stage-title{font-size:12px}.mode-stage-reward{font-size:10px}
 }
 @media(max-width:620px){
   .title-logo{font-size:24px}.title-sub{font-size:12px}.fairy-cards{grid-template-columns:1fr}.fairy-card{min-height:230px}.status-bar{padding:8px 10px}.status-bar .sb-item:nth-child(2),.status-bar .sb-item:nth-child(5){display:none}.sb-label{font-size:10px}.sb-val{font-size:12px}.sb-bar{width:78px}.sb-badge{font-size:10px}.top-action{font-size:10px;padding:6px}.world-chip{top:70px;right:8px;font-size:11px}.fairy-house-area{bottom:36%}.fairy-house-area #fairy-canvas{width:132px;height:132px}.garden-zone{left:8px;bottom:35%;width:42%;min-width:0;padding:9px}.garden-plants{font-size:22px}.garden-hint{display:none}.animal-zone{right:8px;bottom:35%;min-width:125px}.animal-emoji{font-size:36px}.animal-msg{display:none}.bottom-panel{max-height:36%;overflow-y:auto}.typing-prompt{font-size:12px}.target-word-display{font-size:19px;min-height:58px;padding:11px}.game-input{font-size:18px;min-height:55px}.wpm-badge{font-size:10px;min-width:55px}.wpm-badge span{font-size:15px}.hotkey-row{display:flex;flex-wrap:nowrap;overflow-x:auto}.hk{white-space:nowrap}.fairy-collection,.decor-grid{grid-template-columns:repeat(2,1fr)}
@@ -692,6 +769,8 @@ html,body{height:100%;height:100dvh}
 }
 .decor-grid{flex:0 0 auto}
 .decor-help{color:var(--text2);font-size:13px;text-align:center;line-height:1.6}
+.stats-overlay{overflow-y:auto;overscroll-behavior:contain;justify-content:safe center;padding:calc(22px + env(safe-area-inset-top)) 12px calc(22px + env(safe-area-inset-bottom))}
+.stats-title,.stats-grid,.stats-overlay>.overlay-close{flex:0 0 auto}
 
 @media (min-width:621px) and (max-width:1100px){
   .hotkey-row{max-height:none!important;overflow:visible!important;align-items:stretch}
@@ -709,6 +788,7 @@ html,body{height:100%;height:100dvh}
   .mini-log{margin-top:4px}
   .decor-overlay{justify-content:flex-start}
   .decor-item{padding:10px}
+  .mode-stage{min-height:78px;padding:7px 10px}.mode-stage-head{margin-bottom:4px}.mode-stage-title b{font-size:17px}.mode-stage-title{font-size:12px}.mode-stage-reward{font-size:9px}.activity-caption{font-size:9px}.feed-line,.walk-track,.song-board{height:25px}
 }
 @media (max-height:480px){
   .status-bar{padding:6px 8px;gap:6px;flex-wrap:nowrap}
@@ -716,6 +796,7 @@ html,body{height:100%;height:100dvh}
   .status-bar>div[style*="margin-left:auto"]{flex-wrap:nowrap!important;gap:4px!important}
   .top-action{padding:5px 7px;white-space:nowrap}
   .world-chip,.garden-zone,.animal-zone{display:none}
+  .mode-stage,.mode-rule-strip{display:none}
   .fairy-house-area{bottom:46%}
   .fairy-house-area #fairy-canvas{width:92px;height:92px}
   .fairy-nameplate{font-size:12px}.fairy-level{font-size:10px}
@@ -796,6 +877,7 @@ html,body{height:100%;height:100dvh}
 <!-- ══════════════ MAIN GAME ══════════════ -->
 <div id="screen-game" class="screen">
   <div class="bg-sky"></div>
+  <div class="mode-ambience" aria-hidden="true"></div>
   <div class="bg-stars" id="game-stars"></div>
 
   <!-- 실시간 날씨와 시간 -->
@@ -817,6 +899,33 @@ html,body{height:100%;height:100dvh}
 
   <!-- 배치된 방 꾸미기 아이템들 -->
   <div id="room-items"></div>
+
+  <!-- 모드별 활동 현황 -->
+  <div class="mode-stage" id="mode-stage" data-mode="feed" aria-live="polite">
+    <div class="mode-stage-head">
+      <div class="mode-stage-title"><b id="mode-stage-icon">🍎</b><span id="mode-stage-title">간식 준비</span></div>
+      <div class="mode-stage-reward" id="mode-stage-reward">배고픔 크게 회복</div>
+    </div>
+    <div class="mode-activity feed-activity">
+      <div class="feed-line">
+        <span class="feed-basket">🧺</span>
+        <div class="food-trail" id="food-trail"><span class="food-piece">🍓</span><span class="food-piece">🍪</span><span class="food-piece">🍎</span><span class="food-piece">🍰</span><span class="food-piece">🥕</span></div>
+        <span class="feed-smile">😋</span>
+      </div>
+      <div class="activity-meter"><i></i></div>
+      <div class="activity-caption" id="feed-caption">문장을 완성해 간식을 준비해요 · 0%</div>
+    </div>
+    <div class="mode-activity walk-activity">
+      <div class="walk-track"><div class="walk-leaves"><span>🍃</span><span>🌼</span><span>🍃</span><span>🌿</span></div><span class="walk-marker" id="walk-marker">🐾</span></div>
+      <div class="activity-meter"><i></i></div>
+      <div class="activity-caption" id="walk-caption">한 글자마다 3걸음 · 이번 산책 0걸음</div>
+    </div>
+    <div class="mode-activity song-activity">
+      <div class="song-board" id="song-board"><span class="song-note">♪</span><span class="song-note">♫</span><span class="song-note">♩</span><span class="song-note">♬</span><span class="song-note">♪</span><span class="song-note">♫</span><span class="song-note">♩</span><span class="song-combo" id="song-combo">0 NOTE</span></div>
+      <div class="activity-meter"><i></i></div>
+      <div class="activity-caption" id="song-caption">틀리지 않고 이어 치면 음표 콤보가 올라가요</div>
+    </div>
+  </div>
 
   <!-- 요정 집 -->
   <div class="fairy-house-area" id="fairy-house">
@@ -867,6 +976,7 @@ html,body{height:100%;height:100dvh}
         <span id="mode-label">▶ 문장을 입력해서 요정에게 먹이를 주세요</span>
         <span class="prompt-mode" id="prompt-mode-badge">먹이주기</span>
       </div>
+      <div class="mode-rule-strip" id="mode-rule-strip"><b id="mode-rule-title">🍎 먹이 효과</b><span id="mode-rule-copy">좋아하는 음식 문장 · 배고픔 +20</span></div>
       <div class="target-word-display" id="target-display">
         <span class="tw-typed" id="tw-typed"></span><span class="tw-cursor" id="tw-cursor"></span><span class="tw-remain" id="tw-remain">준비중...</span>
       </div>
@@ -876,9 +986,9 @@ html,body{height:100%;height:100dvh}
       </div>
     </div>
     <div class="hotkey-row">
-      <div class="hk" onclick="setMode('feed')"><kbd>F</kbd>먹이주기</div>
-      <div class="hk" onclick="setMode('walk')"><kbd>W</kbd>숲 산책</div>
-      <div class="hk" onclick="setMode('song')"><kbd>M</kbd>요정 노래</div>
+      <button type="button" class="hk mode-control active" id="mode-btn-feed" data-mode="feed" aria-pressed="true" onclick="setMode('feed')"><kbd>F</kbd>먹이주기</button>
+      <button type="button" class="hk mode-control" id="mode-btn-walk" data-mode="walk" aria-pressed="false" onclick="setMode('walk')"><kbd>W</kbd>숲 산책</button>
+      <button type="button" class="hk mode-control" id="mode-btn-song" data-mode="song" aria-pressed="false" onclick="setMode('song')"><kbd>M</kbd>요정 노래</button>
       <div class="hk" onclick="openDecor()"><kbd>D</kbd>집 꾸미기</div>
       <div class="hk" onclick="openCollection()"><kbd>C</kbd>컬렉션</div>
       <div class="hk" onclick="openStats()"><kbd>S</kbd>통계</div>
@@ -972,6 +1082,9 @@ html,body{height:100%;height:100dvh}
     <div class="stat-card"><div class="sc-label">정원 단계</div><div class="sc-val" id="st-garden">1</div></div>
     <div class="stat-card"><div class="sc-label">동물 친구</div><div class="sc-val" id="st-animals">0</div></div>
     <div class="stat-card"><div class="sc-label">노래 완성</div><div class="sc-val" id="st-songs">0</div></div>
+    <div class="stat-card"><div class="sc-label">완성한 간식 🍎</div><div class="sc-val" id="st-meals">0</div></div>
+    <div class="stat-card"><div class="sc-label">산책 걸음 👣</div><div class="sc-val" id="st-steps">0</div></div>
+    <div class="stat-card"><div class="sc-label">연주한 음표 ♪</div><div class="sc-val" id="st-notes">0</div></div>
   </div>
   <button class="overlay-close" style="margin-top:8px" onclick="closeStats()">닫기</button>
 </div>
@@ -1344,7 +1457,7 @@ function createDefaultState(){return {
   gardenXp:0,gardenStage:0,animals:[],currentAnimal:null,inventory:{berry:0,stardust:0},
   letters:[],readLetters:[],lastGiftDate:'',lastGift:null,lastSave:'',
   daily:{date:todayKey(),sentences:0,chars:0,bestTa:0,coins:0,perfect:0},
-  stats:{chars:0,maxWpm:0,sentences:0,totalTyped:0,totalCorrect:0,coins:0,evolves:0,bestCombo:0,songCount:0,visitors:0}
+  stats:{chars:0,maxWpm:0,sentences:0,totalTyped:0,totalCorrect:0,coins:0,evolves:0,bestCombo:0,songCount:0,visitors:0,mealsServed:0,walkSteps:0,walkTrips:0,songNotes:0,songBestCombo:0}
 };}
 let gameState = createDefaultState();
 let currentSentence = '';
@@ -1361,6 +1474,79 @@ let inputMistakes = 0;
 let sentenceCombo = 0;
 let fairyAnim = { bounce:0, dancing:false, danceTimer:null };
 let forestLayoutObserver = null;
+let modeCompletionTimer = null;
+let modeRun = {feedLetters:0,walkSteps:0,songNotes:0,songCombo:0};
+
+const MODE_CONFIG = {
+  feed:{label:'먹이주기',icon:'🍎',title:'간식 준비',reward:'배고픔 크게 회복',desc:'▶ 음식 문장을 완성해 요정에게 간식을 주세요',ruleTitle:'🍎 먹이 효과',rule:'음식·좋아하는 문장 · 배고픔 +20 · 간식 완성 수집',color:'#ffab9f'},
+  walk:{label:'숲 산책',icon:'👣',title:'숲길 산책',reward:'정원 햇살 보너스',desc:'▶ 자연 문장을 칠 때마다 요정이 숲길을 걸어요',ruleTitle:'👣 산책 효과',rule:'한 글자 = 3걸음 · 행복도 +15 · 정원 성장 보너스',color:'#72e6b1'},
+  song:{label:'요정 노래',icon:'🎵',title:'별빛 연주',reward:'경험치와 행복도 보너스',desc:'▶ 시와 감성 문장으로 음표 콤보를 이어 노래해요',ruleTitle:'🎵 노래 효과',rule:'감성 문장 · 한 글자 = 1음표 · 경험치 22% 보너스',color:'#cdb6ff'}
+};
+
+function resetModeRun(){modeRun={feedLetters:0,walkSteps:0,songNotes:0,songCombo:0};}
+
+function renderModeIdentity(mode){
+  const cfg=MODE_CONFIG[mode]||MODE_CONFIG.feed;
+  const title=document.getElementById('mode-stage-title'),icon=document.getElementById('mode-stage-icon'),reward=document.getElementById('mode-stage-reward');
+  if(title)title.textContent=cfg.title;if(icon)icon.textContent=cfg.icon;if(reward)reward.textContent=cfg.reward;
+  const label=document.getElementById('mode-label'),badge=document.getElementById('prompt-mode-badge');
+  if(label)label.textContent=cfg.desc;if(badge)badge.textContent=cfg.label;
+  const ruleTitle=document.getElementById('mode-rule-title'),ruleCopy=document.getElementById('mode-rule-copy'),rule=document.getElementById('mode-rule-strip');
+  if(ruleTitle)ruleTitle.textContent=cfg.ruleTitle;if(ruleCopy)ruleCopy.textContent=cfg.rule;if(rule)rule.style.setProperty('--mode-rule-color',cfg.color);
+}
+
+function updateModeActivity(typedLength=0,delta=0,reset=false){
+  const mode=gameState.mode||'feed',stage=document.getElementById('mode-stage'),screen=document.getElementById('screen-game');
+  if(!stage||!screen)return;
+  if(reset)resetModeRun();
+  if(delta>0){
+    if(mode==='feed')modeRun.feedLetters+=delta;
+    if(mode==='walk'){
+      const steps=delta*3;modeRun.walkSteps+=steps;gameState.stats.walkSteps=(gameState.stats.walkSteps||0)+steps;
+    }
+    if(mode==='song'){
+      modeRun.songNotes+=delta;modeRun.songCombo+=delta;gameState.stats.songNotes=(gameState.stats.songNotes||0)+delta;
+      gameState.stats.songBestCombo=Math.max(gameState.stats.songBestCombo||0,modeRun.songCombo);
+    }
+  }
+  const progress=currentSentence?Math.max(0,Math.min(100,typedLength/currentSentence.length*100)):0;
+  stage.style.setProperty('--mode-progress',progress+'%');
+  screen.style.setProperty('--walk-left',(42+progress*.16)+'%');
+  document.querySelectorAll('#food-trail .food-piece').forEach((piece,index)=>piece.classList.toggle('ready',progress>=(index+1)*18));
+  const feedCaption=document.getElementById('feed-caption');if(feedCaption)feedCaption.textContent=`문장을 완성해 간식을 준비해요 · ${Math.round(progress)}%`;
+  const walkCaption=document.getElementById('walk-caption');if(walkCaption)walkCaption.textContent=`한 글자마다 3걸음 · 이번 산책 ${modeRun.walkSteps}걸음`;
+  const notes=[...document.querySelectorAll('#song-board .song-note')],hitCount=Math.ceil(progress/100*notes.length);
+  notes.forEach((note,index)=>note.classList.toggle('hit',index<hitCount));
+  const songCombo=document.getElementById('song-combo');if(songCombo)songCombo.textContent=`${modeRun.songCombo} NOTE`;
+  const songCaption=document.getElementById('song-caption');if(songCaption)songCaption.textContent=modeRun.songCombo?`음표 콤보 ${modeRun.songCombo}! 오타 없이 계속 이어가요`:'틀리지 않고 이어 치면 음표 콤보가 올라가요';
+}
+
+function pulseModeFeedback(mode,typedLength){
+  const house=document.getElementById('fairy-house'),stage=document.getElementById('mode-stage');
+  if(modeCompletionTimer){clearTimeout(modeCompletionTimer);modeCompletionTimer=null;stage?.classList.remove('mode-complete');renderModeIdentity(mode);}
+  if(house){house.classList.remove('mode-tick','song-tick');void house.offsetWidth;house.classList.add(mode==='song'?'song-tick':'mode-tick');setTimeout(()=>house.classList.remove('mode-tick','song-tick'),340);}
+  if(mode==='feed'&&typedLength%4===0)spawnParticle(['🍓','🍪','🍎','🥕'][Math.floor(typedLength/4)%4]);
+  if(mode==='walk'&&typedLength%5===0)spawnParticle(typedLength%10===0?'🌼':'🍃');
+  if(mode==='song'&&typedLength%3===0)spawnParticle(typedLength%2?'♪':'♫');
+}
+
+function handleModeMistake(){
+  if(gameState.mode!=='song')return;
+  modeRun.songCombo=0;updateModeActivity(typedSoFar.length,0);
+  const stage=document.getElementById('mode-stage');stage?.classList.remove('mode-miss');void stage?.offsetWidth;stage?.classList.add('mode-miss');setTimeout(()=>stage?.classList.remove('mode-miss'),360);
+  const caption=document.getElementById('song-caption');if(caption)caption.textContent='쉼표! 음표 콤보를 다시 시작해요';
+}
+
+function showModeCompletion(mode,data){
+  const cfg=MODE_CONFIG[mode],stage=document.getElementById('mode-stage'),title=document.getElementById('mode-stage-title'),reward=document.getElementById('mode-stage-reward');
+  if(!cfg||!stage)return;
+  stage.classList.remove('mode-complete');void stage.offsetWidth;stage.classList.add('mode-complete');
+  if(mode==='feed'){title.textContent='간식 한 그릇 완성!';reward.textContent='배고픔 +20';['🍓','🍪','🍎','💖'].forEach((x,i)=>setTimeout(()=>spawnParticle(x),i*120));}
+  if(mode==='walk'){title.textContent=`숲길 ${data.steps}걸음!`;reward.textContent=`정원 햇살 +${data.gardenGain}`;['👣','🍃','🌼','☀️'].forEach((x,i)=>setTimeout(()=>spawnParticle(x),i*120));}
+  if(mode==='song'){title.textContent=data.perfect?'PERFECT SONG!':'별빛 노래 완성!';reward.textContent=`${data.notes}음 · XP +${data.xp}`;['♪','♫','🎵','✨'].forEach((x,i)=>setTimeout(()=>spawnParticle(x),i*110));}
+  if(modeCompletionTimer)clearTimeout(modeCompletionTimer);
+  modeCompletionTimer=setTimeout(()=>{stage.classList.remove('mode-complete');if(gameState.mode===mode){renderModeIdentity(mode);updateModeActivity(0,0,true);}modeCompletionTimer=null;},1500);
+}
 
 function usesTouchKeyboard(){
   return (navigator.maxTouchPoints||0)>0 || window.matchMedia('(pointer:coarse)').matches;
@@ -1829,19 +2015,21 @@ function updateStatusBar(){
 //  TYPING CORE
 // ══════════════════════════════════════════
 function setMode(m){
+  if(!MODE_CONFIG[m])m='feed';
   gameState.mode = m;
-  const labels = { feed:'먹이주기', walk:'숲 산책', song:'요정 노래' };
-  const modeDescs = {
-    feed: lang==='ko' ? '▶ 문장을 입력해서 요정에게 먹이를 주세요' : '▶ Type a sentence to feed your fairy',
-    walk: lang==='ko' ? '▶ 산책 문장을 입력해서 요정과 함께 걸어요' : '▶ Type to walk with your fairy in the forest',
-    song: lang==='ko' ? '▶ 타이핑 리듬에 맞춰 요정과 노래해요' : '▶ Type with rhythm and sing with your fairy'
-  };
-  document.getElementById('mode-label').textContent = modeDescs[m] || modeDescs.feed;
-  document.getElementById('prompt-mode-badge').textContent = labels[m]||m;
+  const screen=document.getElementById('screen-game'),stage=document.getElementById('mode-stage');
+  if(screen)screen.dataset.mode=m;if(stage)stage.dataset.mode=m;
+  ['feed','walk','song'].forEach(mode=>{
+    const btn=document.getElementById('mode-btn-'+mode),active=mode===m;
+    if(btn){btn.classList.toggle('active',active);btn.setAttribute('aria-pressed',String(active));}
+  });
+  if(modeCompletionTimer){clearTimeout(modeCompletionTimer);modeCompletionTimer=null;stage?.classList.remove('mode-complete');}
+  renderModeIdentity(m);
   pickSentence();
   clearImeCarryover(document.getElementById('game-input'));
   document.getElementById('game-input').value='';
   typedSoFar='';
+  setLog(`${MODE_CONFIG[m].icon} ${MODE_CONFIG[m].label} 시작 · ${MODE_CONFIG[m].rule}`);
   focusGameInputForDesktop();
 }
 
@@ -1858,7 +2046,7 @@ function getNextSentence(pool) {
 function pickSentence(){
   const ft = currentFairy;
   let pool = [];
-  const focusTags=gameState.mode==='walk'?['nature']:gameState.mode==='song'?['poem','common']:[ft.likeTag,'common'];
+  const focusTags=[...new Set(gameState.mode==='walk'?['nature']:gameState.mode==='song'?['poem']:['food',ft.likeTag])];
 
   if (typingLang === 'both') {
     const focused=focusTags.flatMap(tag=>[...(SENTENCES.ko[tag]||[]),...(SENTENCES.en[tag]||[])]);
@@ -1877,6 +2065,7 @@ function pickSentence(){
   inputMistakes=0;
   const input=document.getElementById('game-input');if(input)input.value='';
   updateSentenceDisplay();
+  updateModeActivity(0,0,true);
 }
 
 function updateSentenceDisplay(){
@@ -1927,7 +2116,7 @@ function handleInput(e){
     typedSoFar = val;
     gameState.stats.totalTyped+=delta;gameState.stats.totalCorrect+=delta;gameState.stats.chars+=delta;
     gameState.daily.chars+=delta;
-    if(delta)playTone('type');
+    if(delta){playModeTypingTone(val.length);updateModeActivity(val.length,delta);pulseModeFeedback(gameState.mode,val.length);}
     updateSentenceDisplay();
 
     if(val === s){
@@ -1948,12 +2137,17 @@ function handleInput(e){
     e.target.classList.add('error');
     setTimeout(()=>e.target.classList.remove('error'), 250);
     playTone('error');
+    handleModeMistake();
   }
 }
 
 function completeSentence(sentence, elapsed){
   ensureDailyState();
   const ft = currentFairy;
+  const activeMode=gameState.mode||'feed';
+  const stepsThisSentence=modeRun.walkSteps;
+  const notesThisSentence=modeRun.songNotes;
+  const perfect=inputMistakes===0;
   const isLiked=[...(SENTENCES.ko[ft.likeTag]||[]),...(SENTENCES.en[ft.likeTag]||[])].includes(sentence);
 
   // 한컴 타속 계산
@@ -1971,43 +2165,46 @@ function completeSentence(sentence, elapsed){
   const anchor = document.getElementById('fairy-canvas');
   showSpeedPopup(ta, isBest, anchor);
 
-  const modeBonus=gameState.mode==='song'?1.18:gameState.mode==='walk'?1.1:1;
+  const modeBonus=activeMode==='song'?1.22:activeMode==='walk'?1.12:1;
   const comboBonus=1+Math.min(20,sentenceCombo*2)/100;
   const xpGain  = Math.round((isLiked ? ta*0.08+15 : ta*0.05+8)*modeBonus*comboBonus);
-  const coinGain = Math.max(1,Math.round((isLiked ? Math.floor(ta/60)+3 : Math.floor(ta/80)+1)*comboBonus));
+  let coinGain = Math.max(1,Math.round((isLiked ? Math.floor(ta/60)+3 : Math.floor(ta/80)+1)*comboBonus));
+  if(activeMode==='feed'&&isLiked)coinGain+=1;
+  if(activeMode==='walk')coinGain+=1;
+  if(activeMode==='song'&&perfect)coinGain+=2;
 
   gameState.xp      += xpGain;
   gameState.coins   += coinGain;
   gameState.stats.coins += coinGain;
   gameState.daily.coins+=coinGain;
-  gameState.hunger=Math.min(100,gameState.hunger+(gameState.mode==='feed'?16:8));
-  gameState.happy=Math.min(100,gameState.happy+(gameState.mode==='walk'?15:gameState.mode==='song'?18:8));
-  if(inputMistakes===0)gameState.daily.perfect++;
-  const world=getWorldInfo(),gardenGain=Math.round((8+sentence.length/6+(gameState.mode==='walk'?7:0))*(world.weather==='rain'?1.25:1));
+  gameState.hunger=Math.min(100,gameState.hunger+(activeMode==='feed'?20:activeMode==='walk'?6:5));
+  gameState.happy=Math.min(100,gameState.happy+(activeMode==='walk'?15:activeMode==='song'?18:7));
+  if(perfect)gameState.daily.perfect++;
+  const world=getWorldInfo(),gardenGain=Math.round((8+sentence.length/6+(activeMode==='walk'?14:0))*(world.weather==='rain'?1.25:1));
   gameState.gardenXp+=gardenGain;
-  if(gameState.mode==='song'){gameState.stats.songCount++;playFairyMelody(ta);}
+  if(activeMode==='feed')gameState.stats.mealsServed=(gameState.stats.mealsServed||0)+1;
+  if(activeMode==='walk')gameState.stats.walkTrips=(gameState.stats.walkTrips||0)+1;
+  if(activeMode==='song'){gameState.stats.songCount++;playFairyMelody(ta);}
 
   startDance();
   playTone('complete');
 
-  if(isLiked){
-    sayBubble(lang==='ko' ? `와! 이거 최고야! (+${xpGain}XP 💕)` : `I love this! (+${xpGain}XP 💕)`);
-    for(let i=0;i<5;i++) setTimeout(()=>spawnParticle('💖'),i*150);
-  } else {
-    const msgs_ko=['냠냠~ 맛있어!','고마워! 더 줘!','배부르다~ 😊','오늘도 맛있어!'];
-    const msgs_en=['Yummy! So good!','Thank you! More!','I\'m full~ 😊','Delicious!'];
-    sayBubble((lang==='ko'?msgs_ko:msgs_en)[Math.floor(Math.random()*4)] + ` (+${xpGain}XP)`);
-  }
-
-  setLog(lang==='ko'
-    ? `"${sentence.slice(0,12)}${sentence.length>12?'...':''}" 완성! +${xpGain}XP +${coinGain}🌰 / ${ta}타/분`
-    : `Completed! +${xpGain}XP +${coinGain}🌰 / ${ta} cpm`);
+  const modeResults={feed:`🍎 간식 완성 · 배고픔 +20`,walk:`👣 ${stepsThisSentence}걸음 · 정원 햇살 +${gardenGain}`,song:`🎵 ${notesThisSentence}음 ${perfect?'· PERFECT 보너스':''}`};
+  const modeBubbles={
+    feed:(isLiked?'내가 제일 좋아하는 간식이야! 💕':'간식 한 그릇 뚝딱! 배불러~ 😋')+` (+${xpGain}XP)`,
+    walk:`숲길 ${stepsThisSentence}걸음! 꽃향기가 정말 좋아 🌿 (+${xpGain}XP)`,
+    song:(perfect?'완벽한 노래였어! 앙코르! 🎤':'반짝이는 노래 완성! 다음엔 퍼펙트! 🎵')+` (+${xpGain}XP)`
+  };
+  const modeLog=`${modeResults[activeMode]} · +${xpGain}XP +${coinGain}🌰 · ${ta}타/분`;
 
   updateStatusBar();
   checkLevelUp();
   checkGardenGrowth();checkAnimalVisitors();renderAnimalVisitor();checkLetters();
+  sayBubble(modeBubbles[activeMode]);
+  setLog(modeLog);
   if(gameState.stats.sentences%5===0)saveGame(true);
   pickSentence();
+  showModeCompletion(activeMode,{steps:stepsThisSentence,notes:notesThisSentence,gardenGain,xp:xpGain,perfect});
   if(!document.getElementById('game-input').dataset.imeCarry)document.getElementById('game-input').focus();
 }
 
@@ -2224,6 +2421,9 @@ function openStats(){
   document.getElementById('st-garden').textContent = (gameState.gardenStage+1)+'단계';
   document.getElementById('st-animals').textContent= gameState.animals.length+'/'+ANIMAL_FRIENDS.length;
   document.getElementById('st-songs').textContent  = s.songCount||0;
+  document.getElementById('st-meals').textContent  = s.mealsServed||0;
+  document.getElementById('st-steps').textContent  = (s.walkSteps||0).toLocaleString();
+  document.getElementById('st-notes').textContent  = (s.songNotes||0).toLocaleString();
   document.getElementById('stats-overlay').style.display='flex';
 }
 
@@ -2269,6 +2469,11 @@ const AC = window.AudioContext||window.webkitAudioContext;
 let ac=null;
 function getAC(){ if(!ac) ac=new AC(); return ac; }
 
+function playModeTypingTone(step=0){
+  const mode=gameState.mode||'feed';
+  playTone(mode==='song'?'songtype':mode==='walk'?'walktype':'feedtype',step);
+}
+
 function playFairyMelody(ta){
   if(!gameState.sound)return;
   try{
@@ -2277,14 +2482,32 @@ function playFairyMelody(ta){
   }catch(e){}
 }
 
-function playTone(type){
+function playTone(type,step=0){
   if(gameState&&!gameState.sound)return;
   try{
     const ctx=getAC(); const now=ctx.currentTime;
     const o=ctx.createOscillator(); const g=ctx.createGain();
     o.connect(g); g.connect(ctx.destination);
 
-    if(type==='type'){
+    if(type==='feedtype'){
+      o.type='sine';
+      o.frequency.setValueAtTime(560+(step%4)*35,now);
+      o.frequency.exponentialRampToValueAtTime(430,now+0.07);
+      g.gain.setValueAtTime(0.055,now);g.gain.exponentialRampToValueAtTime(0.001,now+0.09);
+      o.start(now);o.stop(now+0.09);
+    } else if(type==='walktype'){
+      o.type='triangle';
+      o.frequency.setValueAtTime(step%2?330:392,now);
+      o.frequency.exponentialRampToValueAtTime(280,now+0.055);
+      g.gain.setValueAtTime(0.045,now);g.gain.exponentialRampToValueAtTime(0.001,now+0.075);
+      o.start(now);o.stop(now+0.075);
+    } else if(type==='songtype'){
+      const scale=[523,587,659,784,880,1047];
+      o.type=step%2?'triangle':'sine';
+      o.frequency.setValueAtTime(scale[step%scale.length],now);
+      g.gain.setValueAtTime(0.065,now);g.gain.exponentialRampToValueAtTime(0.001,now+0.13);
+      o.start(now);o.stop(now+0.13);
+    } else if(type==='type'){
       // 또랑또랑 요정 소리
       o.type='sine';
       o.frequency.setValueAtTime(880+Math.random()*200, now);
