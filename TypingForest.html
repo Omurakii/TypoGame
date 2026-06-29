@@ -1,0 +1,2182 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>타이핑 요정의 숲 🌿</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700;800&family=Press+Start+2P&display=swap');
+
+*{ box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+
+:root{
+  --bg:      #1a1a2e;
+  --bg2:     #16213e;
+  --bg3:     #0f3460;
+  --panel:   #0d1b2a;
+  --border:  #2d3561;
+  --border2: #4a4a8a;
+
+  /* 파스텔 팔레트 */
+  --mint:    #a8e6cf;
+  --peach:   #ffaaa5;
+  --lavender:#d4b8ff;
+  --sky:     #a8d8ea;
+  --butter:  #ffe5b4;
+  --blush:   #ffb7c5;
+  --sage:    #b5d99c;
+  --lilac:   #e8b4f8;
+
+  --text:    #f0f0ff;
+  --text2:   #a8c8d8;
+  --text3:   #5a7a8a;
+  --gold:    #ffd93d;
+  --px:      'Press Start 2P', monospace;
+}
+
+html, body {
+  width: 100%; height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  font-family: var(--px);
+  color: var(--text);
+  image-rendering: pixelated;
+}
+
+/* ── SCREENS ── */
+.screen { display:none; width:100vw; height:100vh; flex-direction:column; }
+.screen.active { display:flex; }
+
+/* ════════════════════════════════
+   TITLE SCREEN
+════════════════════════════════ */
+#screen-title {
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(ellipse at 50% 60%, #1a2a3a 0%, #0a0a1a 100%);
+  position: relative;
+  overflow: hidden;
+}
+
+/* 별 */
+.stars-wrap { position:absolute; inset:0; pointer-events:none; }
+.star {
+  position:absolute;
+  border-radius:50%;
+  background:#fff;
+  animation: twinkle var(--d,2s) ease-in-out infinite var(--delay,0s);
+}
+@keyframes twinkle { 0%,100%{opacity:.2;transform:scale(1)} 50%{opacity:1;transform:scale(1.4)} }
+
+/* 떠다니는 요정들 (타이틀 배경) */
+.float-fairy {
+  position:absolute;
+  animation: floatFairy var(--fd,4s) ease-in-out infinite var(--fdelay,0s);
+  opacity:.4;
+}
+@keyframes floatFairy {
+  0%,100%{transform:translateY(0) rotate(-3deg)}
+  50%{transform:translateY(-18px) rotate(3deg)}
+}
+
+.title-inner { position:relative; z-index:2; text-align:center; }
+.title-logo {
+  font-size: clamp(14px,3.5vw,26px);
+  color: var(--mint);
+  text-shadow: 3px 3px #085041, 0 0 30px rgba(168,230,207,.4);
+  margin-bottom: 6px;
+  animation: logoPulse 3s ease-in-out infinite;
+}
+@keyframes logoPulse {
+  0%,100%{filter:brightness(1)} 50%{filter:brightness(1.25)}
+}
+.title-sub { font-size:clamp(6px,1.2vw,8px); color:var(--text2); letter-spacing:3px; margin-bottom:40px; }
+
+/* 타이틀 메인 요정 */
+.title-fairy-wrap { margin:0 auto 32px; position:relative; width:120px; height:120px; }
+.title-fairy-wrap canvas { image-rendering:pixelated; }
+.fairy-halo {
+  position:absolute; top:-8px; left:50%; transform:translateX(-50%);
+  width:60px; height:12px;
+  border:2px solid rgba(255,217,61,.5);
+  border-radius:50%;
+  animation: haloSpin 3s linear infinite;
+}
+@keyframes haloSpin { from{transform:translateX(-50%) rotateX(70deg) rotate(0deg)} to{transform:translateX(-50%) rotateX(70deg) rotate(360deg)} }
+
+.title-menu { display:flex; flex-direction:column; gap:10px; align-items:center; }
+.t-btn {
+  font-family: var(--px);
+  font-size: clamp(8px,1.4vw,10px);
+  padding: 13px 36px;
+  min-width: 220px;
+  border: 2px solid;
+  cursor: pointer;
+  transition: all .12s;
+  background: rgba(0,0,0,.3);
+}
+.t-btn.primary  { color:var(--mint);    border-color:var(--mint);    }
+.t-btn.secondary{ color:var(--lavender);border-color:var(--lavender);}
+.t-btn:hover    { transform:scale(1.04); filter:brightness(1.2); }
+
+.lang-row { display:flex; gap:10px; margin-top:8px; }
+.l-btn {
+  font-family:var(--px); font-size:8px;
+  padding:8px 18px; border:1px solid var(--border2);
+  color:var(--text2); cursor:pointer; background:transparent;
+  transition: all .1s;
+}
+.l-btn.active { border-color:var(--mint); color:var(--mint); }
+
+/* ════════════════════════════════
+   SELECT FAIRY SCREEN
+════════════════════════════════ */
+#screen-select {
+  background: linear-gradient(180deg, #0d1a2a 0%, #1a2a1a 100%);
+  align-items: center;
+  justify-content: center;
+}
+.select-title { font-size:clamp(10px,2vw,14px); color:var(--mint); margin-bottom:8px; text-align:center; }
+.select-sub { font-size:7px; color:var(--text2); margin-bottom:28px; text-align:center; line-height:2; }
+.fairy-cards { display:flex; gap:16px; flex-wrap:wrap; justify-content:center; max-width:700px; }
+.fairy-card {
+  background: rgba(255,255,255,.05);
+  border: 2px solid var(--border2);
+  padding: 20px 16px;
+  text-align: center;
+  cursor: pointer;
+  transition: all .15s;
+  width: 140px;
+}
+.fairy-card:hover { border-color:var(--mint); transform:translateY(-4px); background:rgba(168,230,207,.08); }
+.fairy-card .fc-name { font-size:8px; color:var(--gold); margin-top:12px; margin-bottom:6px; }
+.fairy-card .fc-type { font-size:6px; color:var(--text2); line-height:1.8; }
+.fairy-card .fc-like { font-size:6px; color:var(--peach); margin-top:6px; }
+
+/* ════════════════════════════════
+   MAIN GAME SCREEN
+════════════════════════════════ */
+#screen-game {
+  background: #0d1a0d;
+  position: relative;
+  overflow: hidden;
+}
+
+/* 배경 레이어 */
+.bg-sky {
+  position:absolute; inset:0;
+  background: linear-gradient(180deg, #0a1520 0%, #0d2010 60%, #0a1a0a 100%);
+}
+.bg-stars { position:absolute; inset:0; pointer-events:none; }
+
+/* 숲 배경 나무들 */
+.forest-bg {
+  position:absolute; bottom:0; left:0; right:0;
+  height: 45%;
+  pointer-events: none;
+}
+
+/* 달 */
+.moon {
+  position:absolute; top:5%; right:10%;
+  width:50px; height:50px;
+  border-radius:50%;
+  background: radial-gradient(circle at 35% 35%, #fffae0, #ffd93d 60%, #c8a820 100%);
+  box-shadow: 0 0 20px rgba(255,217,61,.3);
+  animation: moonFloat 6s ease-in-out infinite;
+}
+@keyframes moonFloat { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+
+/* 반딧불 */
+.firefly {
+  position:absolute;
+  width:4px; height:4px;
+  border-radius:50%;
+  background:var(--butter);
+  animation: fireflyMove var(--fm,5s) ease-in-out infinite var(--fmd,0s);
+  box-shadow: 0 0 6px 2px rgba(255,229,180,.6);
+}
+@keyframes fireflyMove {
+  0%,100%{transform:translate(0,0); opacity:.3}
+  25%{transform:translate(20px,-15px); opacity:1}
+  50%{transform:translate(-10px,-25px); opacity:.6}
+  75%{transform:translate(15px,-10px); opacity:1}
+}
+
+/* ── 요정 집 (중앙) ── */
+.fairy-house-area {
+  position:absolute;
+  left:50%; bottom:28%;
+  transform:translateX(-50%);
+  text-align:center;
+  z-index:5;
+}
+
+/* 요정 캐릭터 캔버스 */
+#fairy-canvas {
+  image-rendering: pixelated;
+  display:block;
+  margin:0 auto;
+  filter: drop-shadow(0 4px 12px rgba(168,230,207,.4));
+}
+
+/* 하트 / 이펙트 파티클 */
+.particle {
+  position:absolute;
+  pointer-events:none;
+  font-size:12px;
+  animation: particleFloat 1.2s ease-out forwards;
+  z-index:20;
+}
+@keyframes particleFloat {
+  0%{opacity:1; transform:translateY(0) scale(1)}
+  100%{opacity:0; transform:translateY(-60px) scale(.5)}
+}
+
+/* 이름표 */
+.fairy-nameplate {
+  font-size:8px;
+  color:var(--mint);
+  margin-top:4px;
+  text-shadow: 1px 1px #085041;
+}
+.fairy-level { font-size:7px; color:var(--gold); }
+
+/* 말풍선 */
+.speech-bubble {
+  position:absolute;
+  bottom:calc(100% + 8px);
+  left:50%;
+  transform:translateX(-50%);
+  background:rgba(255,255,255,.95);
+  color:#333;
+  font-size:7px;
+  padding:8px 12px;
+  border-radius:10px;
+  white-space:nowrap;
+  pointer-events:none;
+  animation: bubblePop .2s ease-out;
+  z-index:30;
+  line-height:1.8;
+}
+.speech-bubble::after {
+  content:'';
+  position:absolute;
+  top:100%; left:50%;
+  transform:translateX(-50%);
+  border:6px solid transparent;
+  border-top-color:rgba(255,255,255,.95);
+}
+@keyframes bubblePop {
+  from{transform:translateX(-50%) scale(.7)} to{transform:translateX(-50%) scale(1)}
+}
+
+/* ── 집 꾸미기 아이템들 ── */
+.room-item {
+  position:absolute;
+  font-size:clamp(16px,3vw,24px);
+  pointer-events:none;
+  animation: itemFloat 3s ease-in-out infinite;
+}
+@keyframes itemFloat {
+  0%,100%{transform:translateY(0)} 50%{transform:translateY(-4px)}
+}
+
+/* ── STATUS BAR (상단) ── */
+.status-bar {
+  position:absolute;
+  top:0; left:0; right:0;
+  background:rgba(10,10,20,.8);
+  border-bottom:1px solid var(--border);
+  padding:8px 16px;
+  display:flex;
+  align-items:center;
+  gap:16px;
+  z-index:10;
+  flex-wrap:wrap;
+}
+.sb-item { display:flex; flex-direction:column; gap:3px; }
+.sb-label { font-size:5px; color:var(--text3); }
+.sb-val   { font-size:8px; color:var(--text); }
+.sb-bar   { width:80px; height:6px; background:#111; border:1px solid var(--border); border-radius:3px; }
+.sb-fill  { height:100%; border-radius:3px; transition:width .4s; }
+.sb-badge {
+  font-size:6px; padding:3px 8px;
+  border-radius:99px; background:rgba(168,230,207,.15);
+  color:var(--mint); border:1px solid var(--mint);
+}
+
+/* ── BOTTOM PANEL ── */
+.bottom-panel {
+  position:absolute;
+  bottom:0; left:0; right:0;
+  background:rgba(5,10,20,.92);
+  border-top:2px solid var(--border2);
+  padding:12px 16px 14px;
+  z-index:10;
+}
+
+/* 타이핑 영역 */
+.typing-section { margin-bottom:10px; }
+.typing-prompt {
+  font-size:7px; color:var(--text3); margin-bottom:6px;
+  display:flex; align-items:center; gap:8px;
+}
+.typing-prompt .prompt-mode {
+  font-size:6px; padding:2px 8px;
+  border:1px solid var(--lavender);
+  color:var(--lavender); border-radius:99px;
+}
+
+.target-word-display {
+  background:rgba(255,255,255,.05);
+  border:1px solid var(--border2);
+  border-radius:4px;
+  padding:8px 14px;
+  font-size:clamp(10px,1.8vw,14px);
+  letter-spacing:3px;
+  margin-bottom:8px;
+  min-height:36px;
+  display:flex; align-items:center;
+}
+.tw-typed  { color:var(--mint); }
+.tw-cursor { color:var(--gold); animation:blink .6s step-end infinite; }
+.tw-remain { color:var(--text3); }
+@keyframes blink { 50%{opacity:0} }
+
+.type-input-row { display:flex; gap:10px; align-items:center; }
+.game-input {
+  flex:1;
+  font-family:var(--px);
+  font-size:clamp(10px,1.6vw,13px);
+  background:rgba(255,255,255,.07);
+  border:2px solid var(--border2);
+  color:var(--text);
+  padding:10px 14px;
+  outline:none;
+  letter-spacing:2px;
+  border-radius:4px;
+  transition:border-color .15s;
+}
+.game-input:focus  { border-color:var(--mint); }
+.game-input.error  { border-color:var(--peach); animation:errShake .25s; }
+.game-input.correct{ border-color:var(--mint);  animation:correctPop .2s; }
+@keyframes errShake    { 0%,100%{transform:translateX(0)} 30%{transform:translateX(-5px)} 70%{transform:translateX(5px)} }
+@keyframes correctPop  { 0%{transform:scale(1)} 50%{transform:scale(1.02)} 100%{transform:scale(1)} }
+
+.wpm-badge {
+  font-size:6px; color:var(--text2); text-align:center;
+  min-width:44px;
+}
+.wpm-badge span { display:block; font-size:12px; color:var(--gold); }
+
+/* 단축키 힌트 행 */
+.hotkey-row {
+  display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;
+}
+.hk {
+  font-size:6px; padding:4px 10px;
+  background:rgba(255,255,255,.06);
+  border:1px solid var(--border);
+  color:var(--text2); border-radius:3px;
+  cursor:pointer; transition:all .1s;
+  user-select:none;
+}
+.hk:hover { border-color:var(--mint); color:var(--mint); }
+.hk kbd {
+  font-family:var(--px);
+  color:var(--gold);
+  background:rgba(255,217,61,.12);
+  padding:1px 5px;
+  border-radius:2px;
+  margin-right:4px;
+}
+
+/* 미니 로그 */
+.mini-log {
+  font-size:6px; color:var(--text3);
+  margin-top:6px; height:16px;
+  overflow:hidden; display:flex; align-items:center; gap:6px;
+}
+.log-dot { color:var(--mint); animation:logDot .6s step-end infinite; }
+@keyframes logDot { 50%{opacity:0} }
+
+/* ── 진화 오버레이 ── */
+.evolve-overlay {
+  position:fixed; inset:0;
+  background:rgba(0,0,0,.9);
+  display:none;
+  align-items:center; justify-content:center;
+  z-index:100;
+  flex-direction:column; gap:16px;
+}
+.evolve-title { font-size:clamp(14px,3vw,20px); color:var(--gold); animation:evolveGlow 1s ease-in-out infinite; }
+@keyframes evolveGlow { 0%,100%{text-shadow:0 0 10px rgba(255,217,61,.5)} 50%{text-shadow:0 0 30px rgba(255,217,61,.9)} }
+.evolve-from-to { display:flex; align-items:center; gap:24px; }
+.evolve-arrow { font-size:20px; color:var(--mint); }
+.evolve-sub { font-size:8px; color:var(--text2); }
+.evolve-btn {
+  font-family:var(--px); font-size:9px; padding:12px 28px;
+  background:var(--mint); color:#0a2010;
+  border:none; cursor:pointer; margin-top:8px;
+  transition:filter .1s;
+}
+.evolve-btn:hover { filter:brightness(1.1); }
+
+/* ── 방 꾸미기 오버레이 ── */
+.decor-overlay {
+  position:fixed; inset:0;
+  background:rgba(0,0,0,.88);
+  display:none; align-items:center; justify-content:center;
+  z-index:90; flex-direction:column; gap:12px;
+}
+.decor-title { font-size:12px; color:var(--lavender); margin-bottom:4px; }
+.decor-grid {
+  display:grid; grid-template-columns:repeat(4,1fr);
+  gap:10px; max-width:480px; width:90%;
+}
+.decor-item {
+  background:rgba(255,255,255,.06);
+  border:2px solid var(--border);
+  padding:14px 10px; text-align:center;
+  cursor:pointer; transition:all .12s;
+}
+.decor-item:hover:not(.owned) { border-color:var(--lavender); transform:scale(1.05); }
+.decor-item.owned { border-color:var(--sage); opacity:.6; cursor:default; }
+.decor-emoji { font-size:24px; display:block; margin-bottom:6px; }
+.decor-name  { font-size:6px; color:var(--text); margin-bottom:4px; }
+.decor-price { font-size:6px; color:var(--gold); }
+.decor-owned { font-size:6px; color:var(--sage); }
+.decor-close {
+  font-family:var(--px); font-size:8px;
+  padding:10px 24px; background:transparent;
+  border:2px solid var(--border2); color:var(--text2);
+  cursor:pointer; margin-top:4px;
+}
+
+/* ── 컬렉션 오버레이 ── */
+.collection-overlay {
+  position:fixed; inset:0;
+  background:rgba(0,0,0,.88);
+  display:none; align-items:center; justify-content:center;
+  z-index:90; flex-direction:column; gap:12px;
+  overflow-y:auto;
+}
+.collection-title { font-size:12px; color:var(--blush); }
+.fairy-collection {
+  display:grid; grid-template-columns:repeat(3,1fr);
+  gap:12px; max-width:500px; width:90%; margin-top:8px;
+}
+.coll-card {
+  background:rgba(255,255,255,.05);
+  border:2px solid var(--border);
+  padding:14px; text-align:center;
+}
+.coll-card.unlocked { border-color:var(--blush); }
+.coll-card.locked   { opacity:.4; }
+.coll-name  { font-size:7px; color:var(--text); margin-top:8px; margin-bottom:4px; }
+.coll-stage { font-size:6px; color:var(--text3); }
+
+/* ── 통계 오버레이 ── */
+.stats-overlay {
+  position:fixed; inset:0;
+  background:rgba(0,0,0,.88);
+  display:none; align-items:center; justify-content:center;
+  z-index:90; flex-direction:column; gap:10px;
+}
+.stats-title { font-size:12px; color:var(--sky); }
+.stats-grid {
+  display:grid; grid-template-columns:1fr 1fr;
+  gap:10px; max-width:360px; width:90%;
+}
+.stat-card {
+  background:rgba(255,255,255,.06);
+  border:1px solid var(--border);
+  padding:14px; text-align:center;
+}
+.sc-label { font-size:6px; color:var(--text3); margin-bottom:6px; }
+.sc-val   { font-size:14px; color:var(--text); }
+
+.overlay-close {
+  font-family:var(--px); font-size:8px;
+  padding:10px 24px;
+  background:transparent; border:2px solid var(--border2);
+  color:var(--text2); cursor:pointer;
+}
+
+/* ── 축제 파티클 (진화) ── */
+.confetti {
+  position:fixed; pointer-events:none; z-index:200;
+  animation: confettiFall var(--cd,1.5s) ease-in forwards var(--cdelay,0s);
+}
+@keyframes confettiFall {
+  0%  {transform:translateY(-20px) rotate(0deg); opacity:1}
+  100%{transform:translateY(100vh) rotate(720deg); opacity:0}
+}
+
+/* scrollbar */
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border2)}
+
+/* ══════════════ 타속 팝업 ══════════════ */
+.speed-popup {
+  position: fixed;
+  pointer-events: none;
+  z-index: 999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  animation: speedFloat 1.7s ease-out forwards;
+}
+.speed-popup .sp-main {
+  font-family: var(--px);
+  font-size: clamp(10px, 1.8vw, 14px);
+  color: var(--gold);
+  text-shadow: 0 0 12px rgba(255,217,61,.8), 2px 2px #000;
+  white-space: nowrap;
+}
+.speed-popup .sp-sub {
+  font-family: var(--px);
+  font-size: clamp(6px, 1vw, 8px);
+  color: var(--text2);
+  white-space: nowrap;
+}
+.speed-popup.best .sp-main {
+  color: #ff88ff;
+  font-size: clamp(12px, 2.2vw, 17px);
+  text-shadow: 0 0 16px rgba(255,136,255,.9), 2px 2px #330033;
+}
+.speed-popup.best .sp-sub { color: #ffaaff; }
+@keyframes speedFloat {
+  0%   { opacity:0; transform:translateY(0) scale(.6); }
+  18%  { opacity:1; transform:translateY(-12px) scale(1.15); }
+  65%  { opacity:1; transform:translateY(-42px) scale(1); }
+  100% { opacity:0; transform:translateY(-70px) scale(.8); }
+}
+
+/* ══════════════════════════════════════════
+   TYPING FOREST — COMPLETE REMASTER
+══════════════════════════════════════════ */
+:root{
+  --bg:#07130f;--bg2:#0d2119;--bg3:#143429;--panel:#0c1c17;
+  --border:#294b3e;--border2:#4d7b69;--text:#f4fff9;--text2:#bfd8ce;--text3:#759b8c;
+  --mint:#72e6b1;--peach:#ffab9f;--lavender:#cdb6ff;--sky:#8ed7f4;--gold:#ffd968;
+  --ui:'Noto Sans KR','Malgun Gothic',system-ui,sans-serif;--display:'Press Start 2P','Noto Sans KR',monospace;
+}
+html,body{font-family:var(--ui);font-size:16px;background:#06100d}
+button,input{font-family:var(--ui)!important}
+button{border-radius:10px}
+button:focus-visible,input:focus-visible{outline:3px solid rgba(114,230,177,.35);outline-offset:2px}
+
+#screen-title{background:
+  linear-gradient(rgba(4,15,12,.42),rgba(3,12,10,.9)),
+  radial-gradient(circle at 50% 68%,#194d38 0,#0a271d 34%,#06100d 72%)}
+#screen-title::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 39px,rgba(114,230,177,.035) 40px),repeating-linear-gradient(0deg,transparent 0 39px,rgba(114,230,177,.035) 40px)}
+.title-logo{font-family:var(--display);font-size:clamp(25px,4.2vw,44px);text-shadow:0 0 28px rgba(114,230,177,.35),4px 4px #0b5e42}
+.title-sub{font-size:clamp(13px,1.5vw,17px);font-weight:700;letter-spacing:5px;margin-bottom:24px}.title-fairy-wrap{width:150px;height:150px;margin-bottom:20px}.title-fairy-wrap canvas{width:150px;height:150px}
+.t-btn{font-size:16px;min-width:280px;min-height:56px;border-radius:13px;background:linear-gradient(145deg,rgba(22,62,47,.9),rgba(7,25,19,.95));box-shadow:0 12px 30px rgba(0,0,0,.28)}
+.l-btn{font-size:13px;min-height:43px;border-radius:8px}.title-menu>div[style*="font-size:6px"]{font-size:12px!important}
+
+#screen-select{justify-content:flex-start;overflow-y:auto;padding:38px 20px;background:radial-gradient(circle at 50% 30%,#173f30,#07130f 70%)}
+.select-title{font-family:var(--display);font-size:clamp(17px,2.2vw,24px);margin-bottom:12px}.select-sub{font-size:15px;line-height:1.8;margin-bottom:18px}
+.name-pick{display:flex;flex-direction:column;align-items:center;gap:8px;margin-bottom:22px}.name-pick label{font-size:14px;color:var(--mint)}.name-pick input{width:min(360px,90vw);font-size:18px;padding:13px 18px;border:2px solid var(--border2);border-radius:11px;background:rgba(4,17,13,.8);color:var(--text);text-align:center}
+.fairy-cards{max-width:1080px;display:grid;grid-template-columns:repeat(4,minmax(190px,1fr));gap:17px;width:100%}.fairy-card{width:auto;min-height:260px;border-radius:18px;padding:23px;background:linear-gradient(145deg,rgba(25,65,49,.72),rgba(8,29,22,.92));box-shadow:0 14px 32px rgba(0,0,0,.25)}.fairy-card canvas{width:110px;height:110px}.fairy-card .fc-name{font-size:18px}.fairy-card .fc-type{font-size:14px}.fairy-card .fc-like{font-size:13px;line-height:1.6}
+
+#screen-game{background:#07130f}.bg-sky{transition:background 1.2s}
+#screen-game.phase-dawn .bg-sky{background:linear-gradient(180deg,#5f7085 0,#d49783 44%,#315c48 70%,#0c281e 100%)}
+#screen-game.phase-day .bg-sky{background:linear-gradient(180deg,#67a9c8 0,#b6dfd6 48%,#3b8060 70%,#123828 100%)}
+#screen-game.phase-sunset .bg-sky{background:linear-gradient(180deg,#483b68 0,#d17f6d 45%,#49694c 70%,#142b22 100%)}
+#screen-game.phase-night .bg-sky{background:linear-gradient(180deg,#07101d 0,#10253b 48%,#153b2d 70%,#071710 100%)}
+#screen-game.phase-day .moon{background:radial-gradient(circle,#fffbd2,#ffd968 65%,#e5a72e);box-shadow:0 0 36px rgba(255,217,104,.75);width:64px;height:64px}
+#screen-game.phase-dawn .moon,#screen-game.phase-sunset .moon{background:radial-gradient(circle,#ffe2b6,#ff9c63 67%,#c85d45)}
+.weather-fx{position:absolute;inset:0;pointer-events:none;z-index:3;overflow:hidden}.weather-fx.rain{background-image:repeating-linear-gradient(105deg,transparent 0 24px,rgba(170,220,255,.28) 25px,transparent 27px);background-size:80px 80px;animation:rainMove .45s linear infinite}.weather-fx.snow{background-image:radial-gradient(circle,#fff 1.5px,transparent 2px),radial-gradient(circle,#fff 2px,transparent 2.5px);background-size:54px 54px,83px 83px;animation:snowMove 7s linear infinite;opacity:.65}.weather-fx.mist{background:linear-gradient(180deg,transparent 40%,rgba(224,245,238,.13) 55%,transparent 72%);animation:mistMove 8s ease-in-out infinite}
+@keyframes rainMove{to{background-position:-30px 80px}}@keyframes snowMove{to{background-position:30px 100px,-20px 80px}}@keyframes mistMove{50%{transform:translateX(5%);opacity:.55}}
+.world-chip{position:absolute;top:88px;right:20px;z-index:9;padding:9px 13px;border:1px solid rgba(255,255,255,.2);border-radius:99px;background:rgba(5,20,15,.62);backdrop-filter:blur(8px);font-size:14px;color:#fff;box-shadow:0 8px 22px rgba(0,0,0,.22)}
+
+.status-bar{padding:11px 18px;gap:18px;background:rgba(4,18,13,.82);backdrop-filter:blur(12px);border-bottom-color:rgba(114,230,177,.28)}.sb-label{font-size:11px}.sb-val{font-size:14px}.sb-bar{width:105px;height:9px}.sb-badge{font-size:12px;padding:7px 10px}.top-action{font-size:12px;padding:7px 10px;background:rgba(114,230,177,.1);border:1px solid var(--border2);color:var(--text);cursor:pointer}.top-action:hover{border-color:var(--mint);color:var(--mint)}#letter-badge:not(:empty){display:inline-flex;align-items:center;justify-content:center;min-width:17px;height:17px;border-radius:50%;background:var(--peach);color:#381313;font-size:10px;margin-left:3px}
+
+.fairy-house-area{bottom:35%;}.fairy-house-area #fairy-canvas{width:176px;height:176px;filter:drop-shadow(0 12px 18px rgba(0,0,0,.28)) drop-shadow(0 0 18px rgba(114,230,177,.25))}.fairy-nameplate{font-size:17px;font-weight:800;margin-top:3px}.fairy-level{font-size:13px}.speech-bubble{font-size:14px;min-width:180px;max-width:320px;white-space:normal;line-height:1.6;padding:11px 14px;box-shadow:0 8px 22px rgba(0,0,0,.28)}.particle{font-size:22px}
+.garden-zone{position:absolute;left:2.5%;bottom:33%;width:30%;min-width:300px;z-index:6;padding:13px 15px;background:rgba(5,30,19,.48);border:1px solid rgba(114,230,177,.24);border-radius:16px;backdrop-filter:blur(5px)}.garden-head{display:flex;align-items:center;justify-content:space-between;font-size:13px;color:var(--mint);margin-bottom:8px}.garden-plants{font-size:31px;letter-spacing:7px;min-height:42px;white-space:nowrap;overflow:hidden}.garden-track{height:8px;background:rgba(0,0,0,.32);border-radius:99px;overflow:hidden;margin-top:8px}.garden-fill{height:100%;background:linear-gradient(90deg,#64d897,#ffd968);transition:width .5s}.garden-hint{font-size:11px;color:var(--text2);margin-top:6px}
+.animal-zone{position:absolute;right:4%;bottom:33%;z-index:6;min-width:190px;text-align:center}.animal-card{padding:12px 15px;background:rgba(5,24,18,.65);border:1px solid rgba(255,255,255,.17);border-radius:15px;backdrop-filter:blur(5px);animation:animalBounce 2.2s ease-in-out infinite}.animal-emoji{font-size:48px}.animal-name{font-size:13px;color:var(--butter);margin-top:3px}.animal-msg{font-size:11px;color:var(--text2);margin-top:3px}@keyframes animalBounce{50%{transform:translateY(-6px)}}
+
+.bottom-panel{padding:15px 20px 14px;background:rgba(3,14,11,.94);backdrop-filter:blur(12px);border-top-color:rgba(114,230,177,.38)}.typing-prompt{font-size:14px;margin-bottom:9px}.typing-prompt .prompt-mode{font-size:12px;padding:5px 9px}.target-word-display{font-size:clamp(23px,2.6vw,34px);min-height:72px;padding:15px 20px;letter-spacing:.5px;line-height:1.65;border-radius:12px;white-space:pre-wrap;word-break:keep-all}.tw-cursor{display:inline-block;min-width:.62em;background:rgba(255,217,104,.13);border-bottom:3px solid var(--gold);white-space:pre}.game-input{font-size:clamp(20px,2.1vw,27px);min-height:62px;padding:13px 18px;letter-spacing:.3px;border-radius:11px}.wpm-badge{font-size:12px;min-width:75px}.wpm-badge span{font-family:var(--display);font-size:19px;margin-top:4px}.hotkey-row{gap:8px;margin-top:10px}.hk{font-size:12px;padding:7px 10px;border-radius:7px}.mini-log{font-size:12px;height:22px;margin-top:8px}.hotkey-row>div[style*="margin-left:auto"]>span{font-size:12px!important}
+
+.decor-overlay,.collection-overlay,.stats-overlay,.event-overlay{backdrop-filter:blur(10px)}.decor-title,.collection-title,.stats-title,.event-title{font-size:20px;font-weight:800}.decor-grid{max-width:760px;grid-template-columns:repeat(4,1fr)}.decor-item{border-radius:13px;padding:18px}.decor-emoji{font-size:34px}.decor-name,.decor-price,.decor-owned{font-size:13px}.decor-close,.overlay-close{font-size:14px;min-height:48px}.collection-overlay>div[style*="font-size:7px"],.decor-overlay>div[style*="font-size:6px"]{font-size:13px!important}.fairy-collection{max-width:720px;grid-template-columns:repeat(4,1fr)}.coll-card{border-radius:13px}.coll-name{font-size:15px}.coll-stage{font-size:12px}.stats-grid{max-width:640px}.stat-card{border-radius:13px;padding:19px}.sc-label{font-size:13px}.sc-val{font-size:23px}.evolve-title{font-size:25px}.evolve-sub{font-size:15px}.evolve-btn{font-size:15px}
+
+.event-overlay{position:fixed;inset:0;background:rgba(0,0,0,.78);display:none;align-items:center;justify-content:center;z-index:120;padding:20px}.event-panel{width:min(620px,94vw);max-height:88vh;overflow:auto;background:linear-gradient(145deg,#15382b,#081a14);border:2px solid var(--mint);border-radius:20px;padding:26px;box-shadow:0 28px 70px rgba(0,0,0,.55);text-align:center}.event-icon{font-size:62px}.event-title{color:var(--mint);margin:8px 0 15px}.event-copy{font-size:14px;color:var(--text2);line-height:1.8}.gift-result{font-size:22px;color:var(--gold);padding:20px;margin:16px 0;background:rgba(255,255,255,.05);border-radius:13px}.event-primary,.event-close{font-size:15px;min-height:48px;padding:11px 20px;margin:5px;cursor:pointer}.event-primary{background:var(--mint);border:0;color:#082016}.event-close{background:transparent;border:1px solid var(--border2);color:var(--text2)}.letter-list{display:flex;flex-direction:column;gap:10px;text-align:left}.letter-card{padding:15px;background:rgba(255,255,255,.055);border:1px solid var(--border);border-radius:12px}.letter-card.unread{border-color:var(--peach);background:rgba(255,171,159,.08)}.letter-subject{font-size:16px;color:var(--butter)}.letter-body{font-size:14px;color:var(--text2);line-height:1.75;margin-top:7px}.letter-date{font-size:11px;color:var(--text3);margin-top:8px}.today-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:15px 0}.today-card{padding:15px;background:rgba(255,255,255,.05);border-radius:12px}.today-label{font-size:12px;color:var(--text3)}.today-value{font-size:22px;color:var(--text);margin-top:5px}
+.forest-toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:500;padding:13px 18px;background:#123a2b;border:1px solid var(--mint);border-radius:12px;color:var(--text);font-size:14px;box-shadow:0 14px 38px rgba(0,0,0,.42);animation:bubblePop .2s ease-out}
+
+@media(max-width:900px){
+  .fairy-cards{grid-template-columns:repeat(2,1fr);max-width:620px}.status-bar{gap:10px}.status-bar .sb-item:nth-child(3){display:none}.world-chip{top:78px}.garden-zone{width:34%;min-width:220px}.animal-zone{right:2%}.bottom-panel{padding:12px}.target-word-display{font-size:clamp(19px,4vw,27px)}.game-input{font-size:20px}.hk{font-size:11px}.hotkey-row{max-height:74px;overflow-y:auto}
+}
+@media(max-width:620px){
+  .title-logo{font-size:24px}.title-sub{font-size:12px}.fairy-cards{grid-template-columns:1fr}.fairy-card{min-height:230px}.status-bar{padding:8px 10px}.status-bar .sb-item:nth-child(2),.status-bar .sb-item:nth-child(5){display:none}.sb-label{font-size:10px}.sb-val{font-size:12px}.sb-bar{width:78px}.sb-badge{font-size:10px}.top-action{font-size:10px;padding:6px}.world-chip{top:70px;right:8px;font-size:11px}.fairy-house-area{bottom:36%}.fairy-house-area #fairy-canvas{width:132px;height:132px}.garden-zone{left:8px;bottom:35%;width:42%;min-width:0;padding:9px}.garden-plants{font-size:22px}.garden-hint{display:none}.animal-zone{right:8px;bottom:35%;min-width:125px}.animal-emoji{font-size:36px}.animal-msg{display:none}.bottom-panel{max-height:36%;overflow-y:auto}.typing-prompt{font-size:12px}.target-word-display{font-size:19px;min-height:58px;padding:11px}.game-input{font-size:18px;min-height:55px}.wpm-badge{font-size:10px;min-width:55px}.wpm-badge span{font-size:15px}.hotkey-row{display:flex;flex-wrap:nowrap;overflow-x:auto}.hk{white-space:nowrap}.fairy-collection,.decor-grid{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════ TITLE ══════════════ -->
+<div id="screen-title" class="screen active">
+  <div class="stars-wrap" id="title-stars"></div>
+
+  <div class="title-inner">
+    <div class="title-logo">🌿 타이핑 요정의 숲</div>
+    <div class="title-sub">TYPING FAIRY FOREST</div>
+
+    <!-- 타이틀 요정 캔버스 -->
+    <div class="title-fairy-wrap">
+      <div class="fairy-halo"></div>
+      <canvas id="title-fairy-canvas" width="120" height="120"></canvas>
+    </div>
+
+    <div class="title-menu">
+      <button class="t-btn primary" onclick="goSelect()">▶ 숲으로 들어가기</button>
+      <button class="t-btn secondary" onclick="loadGame()">🌟 이어하기</button>
+      <div style="font-size:6px;color:rgba(168,230,207,.6);margin-top:4px;margin-bottom:4px">요정 대사 언어</div>
+      <div class="lang-row">
+        <button class="l-btn active" id="btn-ko" onclick="setLang('ko')">한국어</button>
+        <button class="l-btn" id="btn-en" onclick="setLang('en')">English</button>
+      </div>
+      <div style="font-size:6px;color:rgba(168,230,207,.6);margin-top:10px;margin-bottom:4px">⌨ 타이핑 언어</div>
+      <div class="lang-row">
+        <button class="l-btn active" id="ftbtn-ko"   onclick="setTypingLang('ko')">한글만</button>
+        <button class="l-btn"        id="ftbtn-en"   onclick="setTypingLang('en')">영어만</button>
+        <button class="l-btn"        id="ftbtn-both" onclick="setTypingLang('both')">혼합</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ SELECT FAIRY ══════════════ -->
+<div id="screen-select" class="screen">
+  <div class="select-title" style="margin-top:32px">✨ 나의 요정을 선택하세요</div>
+  <div class="select-sub">요정마다 좋아하는 문장이 달라요!<br>좋아하는 문장을 치면 더 빨리 성장해요 💕</div>
+
+  <div class="name-pick">
+    <label for="fairy-custom-name">내 요정에게 새 이름 지어주기</label>
+    <input id="fairy-custom-name" maxlength="8" autocomplete="off" placeholder="비워 두면 기본 이름" />
+  </div>
+
+  <div class="fairy-cards" id="fairy-cards-container"></div>
+
+  <div style="text-align:center;margin-top:20px">
+    <button class="overlay-close" onclick="showScreen('title')">← 뒤로</button>
+  </div>
+</div>
+
+<!-- ══════════════ MAIN GAME ══════════════ -->
+<div id="screen-game" class="screen">
+  <div class="bg-sky"></div>
+  <div class="bg-stars" id="game-stars"></div>
+
+  <!-- 실시간 날씨와 시간 -->
+  <div class="weather-fx" id="weather-fx"></div>
+  <div class="world-chip" id="world-chip">🌙 밤 · 맑음</div>
+
+  <!-- 달 -->
+  <div class="moon"></div>
+
+  <!-- 반딧불 -->
+  <div id="fireflies"></div>
+
+  <!-- 숲 배경 (SVG) -->
+  <div class="forest-bg" id="forest-bg"></div>
+
+  <!-- 성장하는 정원과 동물 손님 -->
+  <div class="garden-zone" id="garden-zone"></div>
+  <div class="animal-zone" id="animal-zone"></div>
+
+  <!-- 배치된 방 꾸미기 아이템들 -->
+  <div id="room-items"></div>
+
+  <!-- 요정 집 -->
+  <div class="fairy-house-area" id="fairy-house">
+    <div class="speech-bubble" id="speech-bubble" style="display:none"></div>
+    <canvas id="fairy-canvas" width="176" height="176"></canvas>
+    <div class="fairy-nameplate" id="fairy-nameplate">포포</div>
+    <div class="fairy-level" id="fairy-level-label">Lv.1</div>
+  </div>
+
+  <!-- 상태바 -->
+  <div class="status-bar">
+    <div class="sb-item">
+      <div class="sb-label">배고픔</div>
+      <div class="sb-bar"><div class="sb-fill" id="hunger-bar" style="background:var(--peach);width:80%"></div></div>
+      <div class="sb-val" id="hunger-val">80%</div>
+    </div>
+    <div class="sb-item">
+      <div class="sb-label">행복도</div>
+      <div class="sb-bar"><div class="sb-fill" id="happy-bar" style="background:var(--mint);width:70%"></div></div>
+      <div class="sb-val" id="happy-val">70%</div>
+    </div>
+    <div class="sb-item">
+      <div class="sb-label">경험치</div>
+      <div class="sb-bar" style="width:100px"><div class="sb-fill" id="xp-bar" style="background:var(--lavender);width:0%"></div></div>
+      <div class="sb-val" id="xp-val">0/100</div>
+    </div>
+    <div class="sb-item">
+      <div class="sb-label">코인</div>
+      <div class="sb-val">🌰 <span id="coin-val">0</span></div>
+    </div>
+    <div class="sb-item">
+      <div class="sb-label">오늘의 연습</div>
+      <div class="sb-val"><span id="today-sentences">0</span>문장 · 최고 <span id="today-best">0</span></div>
+    </div>
+    <div style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap">
+      <span class="sb-badge" id="fairy-name-badge">요정: 포포</span>
+      <span class="sb-badge" id="fairy-lv-badge">Lv.1 꼬마요정</span>
+      <button class="top-action" id="gift-top-btn" onclick="openDailyGift()">🎁 선물</button>
+      <button class="top-action" id="letter-top-btn" onclick="openLetters()">💌 편지 <b id="letter-badge"></b></button>
+      <button class="top-action" id="sound-btn" onclick="toggleSound()">🔊</button>
+    </div>
+  </div>
+
+  <!-- 하단 패널 -->
+  <div class="bottom-panel">
+    <div class="typing-section">
+      <div class="typing-prompt">
+        <span id="mode-label">▶ 문장을 입력해서 요정에게 먹이를 주세요</span>
+        <span class="prompt-mode" id="prompt-mode-badge">먹이주기</span>
+      </div>
+      <div class="target-word-display" id="target-display">
+        <span class="tw-typed" id="tw-typed"></span><span class="tw-cursor" id="tw-cursor"></span><span class="tw-remain" id="tw-remain">준비중...</span>
+      </div>
+      <div class="type-input-row">
+        <input class="game-input" id="game-input" autocomplete="off" spellcheck="false" placeholder="여기에 입력하세요..."/>
+        <div class="wpm-badge">타/분<span id="wpm-val">0</span></div>
+      </div>
+    </div>
+    <div class="hotkey-row">
+      <div class="hk" onclick="setMode('feed')"><kbd>F</kbd>먹이주기</div>
+      <div class="hk" onclick="setMode('walk')"><kbd>W</kbd>숲 산책</div>
+      <div class="hk" onclick="setMode('song')"><kbd>M</kbd>요정 노래</div>
+      <div class="hk" onclick="openDecor()"><kbd>D</kbd>집 꾸미기</div>
+      <div class="hk" onclick="openCollection()"><kbd>C</kbd>컬렉션</div>
+      <div class="hk" onclick="openStats()"><kbd>S</kbd>통계</div>
+      <div class="hk" onclick="openTodaySummary()"><kbd>T</kbd>오늘 기록</div>
+      <div style="margin-left:auto;display:flex;align-items:center;gap:6px">
+        <span style="font-size:6px;color:var(--text3)">⌨</span>
+        <div class="hk" id="fgbtn-ko"   onclick="setTypingLang('ko')"   style="border-color:var(--mint);color:var(--mint)">한글</div>
+        <div class="hk" id="fgbtn-en"   onclick="setTypingLang('en')"   >영어</div>
+        <div class="hk" id="fgbtn-both" onclick="setTypingLang('both')" >혼합</div>
+        <div class="hk" onclick="saveGame()"><kbd>Ctrl+S</kbd>저장</div>
+      </div>
+    </div>
+    <div class="mini-log">
+      <span class="log-dot">●</span>
+      <span id="mini-log-text">요정이 기다리고 있어요!</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ DAILY GIFT ══════════════ -->
+<div class="event-overlay" id="gift-overlay">
+  <div class="event-panel gift-panel">
+    <div class="event-icon">🎁</div>
+    <div class="event-title">오늘의 숲 선물</div>
+    <div class="event-copy" id="gift-copy">하루 한 번, 요정들이 선물을 준비해요.</div>
+    <div class="gift-result" id="gift-result">두근두근…</div>
+    <button class="event-primary" id="gift-open-btn" onclick="claimDailyGift()">선물 열기</button>
+    <button class="event-close" onclick="closeEvent('gift-overlay')">닫기</button>
+  </div>
+</div>
+
+<!-- ══════════════ FAIRY LETTERS ══════════════ -->
+<div class="event-overlay" id="letter-overlay">
+  <div class="event-panel letter-panel">
+    <div class="event-title">💌 요정 우편함</div>
+    <div class="letter-list" id="letter-list"></div>
+    <button class="event-close" onclick="closeEvent('letter-overlay')">닫기</button>
+  </div>
+</div>
+
+<!-- ══════════════ TODAY SUMMARY ══════════════ -->
+<div class="event-overlay" id="today-overlay">
+  <div class="event-panel today-panel">
+    <div class="event-title">🌿 오늘의 숲 기록</div>
+    <div class="today-grid" id="today-grid"></div>
+    <div class="event-copy" id="today-message"></div>
+    <button class="event-close" onclick="closeEvent('today-overlay')">닫기</button>
+  </div>
+</div>
+
+<!-- ══════════════ EVOLVE OVERLAY ══════════════ -->
+<div class="evolve-overlay" id="evolve-overlay">
+  <div class="evolve-title">✨ 진화 중...! ✨</div>
+  <div class="evolve-from-to">
+    <canvas id="evolve-from" width="80" height="80" style="image-rendering:pixelated"></canvas>
+    <div class="evolve-arrow">→</div>
+    <canvas id="evolve-to"   width="80" height="80" style="image-rendering:pixelated"></canvas>
+  </div>
+  <div class="evolve-sub" id="evolve-sub">꼬마 포포 → 날개 포포</div>
+  <button class="evolve-btn" onclick="closeEvolve()">🎉 멋져요!</button>
+</div>
+
+<!-- ══════════════ DECOR OVERLAY ══════════════ -->
+<div class="decor-overlay" id="decor-overlay">
+  <div class="decor-title">🏡 숲속 집 꾸미기</div>
+  <div class="decor-grid" id="decor-grid"></div>
+  <div style="font-size:6px;color:var(--text3);margin-top:4px">🌰 <span id="decor-coin">0</span> 코인 보유</div>
+  <button class="decor-close" onclick="closeDecor()">← 돌아가기</button>
+</div>
+
+<!-- ══════════════ COLLECTION OVERLAY ══════════════ -->
+<div class="collection-overlay" id="collection-overlay">
+  <div class="collection-title">📖 요정 도감</div>
+  <div style="font-size:7px;color:var(--text2);margin-bottom:8px">지금까지 만난 요정들</div>
+  <div class="fairy-collection" id="fairy-collection"></div>
+  <button class="overlay-close" style="margin-top:12px" onclick="closeCollection()">닫기</button>
+</div>
+
+<!-- ══════════════ STATS OVERLAY ══════════════ -->
+<div class="stats-overlay" id="stats-overlay">
+  <div class="stats-title">📊 나의 기록</div>
+  <div class="stats-grid">
+    <div class="stat-card"><div class="sc-label">총 입력 글자</div><div class="sc-val" id="st-chars">0</div></div>
+    <div class="stat-card"><div class="sc-label">최고 타속 🏆</div><div class="sc-val" id="st-wpm">0</div></div>
+    <div class="stat-card"><div class="sc-label">완성한 문장</div><div class="sc-val" id="st-sents">0</div></div>
+    <div class="stat-card"><div class="sc-label">정확도</div><div class="sc-val" id="st-acc">100%</div></div>
+    <div class="stat-card"><div class="sc-label">획득 코인</div><div class="sc-val" id="st-coins">0</div></div>
+    <div class="stat-card"><div class="sc-label">진화 횟수</div><div class="sc-val" id="st-evo">0</div></div>
+    <div class="stat-card"><div class="sc-label">최고 연속 문장</div><div class="sc-val" id="st-combo">0</div></div>
+    <div class="stat-card"><div class="sc-label">정원 단계</div><div class="sc-val" id="st-garden">1</div></div>
+    <div class="stat-card"><div class="sc-label">동물 친구</div><div class="sc-val" id="st-animals">0</div></div>
+    <div class="stat-card"><div class="sc-label">노래 완성</div><div class="sc-val" id="st-songs">0</div></div>
+  </div>
+  <button class="overlay-close" style="margin-top:8px" onclick="closeStats()">닫기</button>
+</div>
+
+<script>
+// ══════════════════════════════════════════
+//  FAIRY DEFINITIONS
+// ══════════════════════════════════════════
+const FAIRY_TYPES = [
+  {
+    id:'bear', name:'포포', emoji:'🐻',
+    desc:'따뜻하고 포근한\n꼬마 곰 요정',
+    like:'음식/간식 문장',
+    likeTag:'food',
+    stages:['꼬마 포포','날개 포포','왕관 포포','별의 포포'],
+    colors:['#d4a574','#c8956a','#be8560','#f5d29a'],
+    evolveAt:[100,300,700]
+  },
+  {
+    id:'bunny', name:'루루', emoji:'🐰',
+    desc:'총총 뛰어다니는\n토끼 요정',
+    like:'자연/별자리 문장',
+    likeTag:'nature',
+    stages:['꼬마 루루','달빛 루루','별빛 루루','우주 루루'],
+    colors:['#f0d0e0','#e8b8d0','#e0a0c0','#fce0f0'],
+    evolveAt:[100,300,700]
+  },
+  {
+    id:'fox', name:'키키', emoji:'🦊',
+    desc:'영리하고 장난꾸러기\n여우 요정',
+    like:'수수께끼/퀴즈 문장',
+    likeTag:'riddle',
+    stages:['꼬마 키키','불꽃 키키','마법사 키키','현자 키키'],
+    colors:['#e8834a','#d06838','#c05828','#f5a060'],
+    evolveAt:[100,300,700]
+  },
+  {
+    id:'cat', name:'냥냥', emoji:'🐱',
+    desc:'느긋하고 우아한\n고양이 요정',
+    like:'감성/시 문장',
+    likeTag:'poem',
+    stages:['꼬마 냥냥','달빛 냥냥','요술 냥냥','달의 여왕'],
+    colors:['#a0b4d0','#8898c0','#7080b0','#c0d4f0'],
+    evolveAt:[100,300,700]
+  }
+];
+
+// ══════════════════════════════════════════
+//  SENTENCE DATABASE
+// ══════════════════════════════════════════
+const SENTENCES = {
+  ko: {
+    food: [
+      '딸기 케이크는 정말 달콤해','따뜻한 호박죽이 그립다','초콜릿은 언제나 행복해',
+      '꿀을 바른 빵이 맛있어','과일 샐러드를 먹고 싶다','코코아 한 잔이 생각나',
+      '갓 구운 쿠키 냄새가 좋아','복숭아가 달콤하게 익었다','따뜻한 된장국이 그리워',
+      '치즈가 녹아내리는 피자','고소한 참기름 향이 난다','신선한 수박이 달달해',
+      '매콤한 떡볶이가 먹고 싶어','부드러운 두부찌개가 좋아','향긋한 녹차 한 잔 마실래',
+      '새콤달콤한 유자차가 맛있어','고소한 땅콩버터 바른 빵','아이스크림이 녹기 전에 먹자',
+      '싱싱한 회가 입에 살살 녹아','따뜻한 순두부찌개 한 그릇','노릇하게 구운 삼겹살이 최고',
+      '달콤한 팥빙수가 여름 최고','고소하고 바삭한 프라이드치킨','짜장면과 짬뽕 중에 뭐가 좋아',
+    ],
+    nature: [
+      '밤하늘에 별이 빛나요','봄비가 살살 내려요','숲속에 이슬이 맺혔어',
+      '달빛 아래 꽃이 피어요','무지개가 하늘을 그려요','바람이 나뭇잎을 흔들어',
+      '아침 이슬이 반짝이고 있어','겨울 눈꽃이 하늘하늘 날려','봄 벚꽃이 흩날리고 있어',
+      '가을 단풍이 붉게 물들었어','파도가 모래사장을 씻어줘','노을이 하늘을 물들이네',
+      '새벽 안개가 숲을 감싸네','산꼭대기에 구름이 걸렸어','강물이 조용히 흘러가네',
+      '첫눈이 소복소복 쌓여가','바다 위로 갈매기가 날아','초원에 바람이 살랑살랑',
+      '밤하늘 은하수가 쏟아져','호수 위에 달빛이 잔물결','꽃향기가 바람에 실려와',
+      '반딧불이 숲을 밝히고 있어','봄 새싹이 파릇파릇 돋아나','겨울 별자리가 선명하게 빛나',
+    ],
+    riddle: [
+      '아는 것보다 모르는 게 더 많아','빠를수록 더 멀리 가는 건','거울은 왜 좌우만 바꿀까',
+      '가장 빠른 글자는 무엇일까','밤에만 보이는 꽃이 있어','소리 없이 움직이는 것',
+      '볼수록 더 커지는 것은 뭘까','잡을수록 더 멀어지는 것','말할수록 사라지는 것은',
+      '기억은 왜 흐릿해지는 걸까','시간은 왜 앞으로만 갈까','꿈속에서 나는 누구일까',
+      '가장 작은 것이 가장 세다','나무는 어떻게 하늘을 알까','물고기는 꿈을 꿀까',
+      '바람은 어디서 시작될까','침묵은 어떤 소리일까','빛보다 빠른 것이 있을까',
+      '무게 없는 것이 가장 무거워','끝이 없는 것은 무엇일까','눈 감으면 보이는 것은',
+      '혼자지만 둘인 것은 무엇','말 없이 전하는 가장 큰 말','가장 먼 곳이 가장 가까운 곳',
+    ],
+    poem: [
+      '작은 별 하나가 반짝여요','고요한 밤 달이 웃어요','바람아 내 마음 전해줘',
+      '꽃잎이 춤을 추며 내려요','구름이 양처럼 흘러가요','빗소리가 자장가 같아',
+      '달빛이 창문을 두드려요','별들이 속삭이며 깜빡여','바다가 노래를 불러요',
+      '봄 햇살이 따스하게 감싸','가을 바람이 편지를 전해','겨울 눈이 세상을 덮어',
+      '꽃 한 송이에 봄이 담겼어','새소리에 아침이 열려요','별빛 아래 꿈을 꿔요',
+      '나뭇잎이 노래를 불러요','강물이 이야기를 해요','하늘이 그림을 그려요',
+      '따스한 손길이 그리워요','작은 불씨가 세상을 밝혀','눈물 한 방울에 무지개가',
+      '희망은 언제나 봄처럼 와','사랑은 작은 씨앗에서 자라','별빛은 어둠 속에 더 빛나',
+    ],
+    common: [
+      '키보드를 사랑해요','타자를 치면 행복해','오늘도 열심히 연습해','요정이 날아다녀요','숲속이 아름다워요',
+      '매일 조금씩 나아지고 있어','실수해도 괜찮아 다시 해봐','꾸준히 하면 반드시 늘어','빠르게 정확하게 입력하자',
+      '타자 연습의 재미에 빠졌어','손가락이 자연스럽게 움직여','집중하면 속도가 빨라져요',
+      '오늘의 최고 기록을 깨보자','요정에게 맛있는 문장을 줘','새로운 단어를 익혀 나가자',
+    ],
+  },
+  en: {
+    food: [
+      'strawberry cake is so sweet','warm soup feels like a hug','chocolate makes me happy',
+      'honey toast is delicious','fruit salad for breakfast','hot cocoa on a cold day',
+      'freshly baked cookies smell great','peaches are sweet and juicy','warm miso soup is comforting',
+      'cheese melting on a pizza','sesame oil has a nutty scent','fresh watermelon is so sweet',
+      'spicy rice cakes hit the spot','soft tofu stew warms the heart','a cup of green tea please',
+      'sweet yuzu tea is delightful','peanut butter on warm toast','eat the ice cream before it melts',
+      'fresh sashimi melts in your mouth','a bowl of warm soon tofu stew','grilled samgyeopsal is the best',
+      'sweet shaved ice on a hot day','crispy fried chicken is amazing','what do you prefer noodles or rice',
+    ],
+    nature: [
+      'stars shine in the night sky','spring rain falls softly','dewdrops on forest leaves',
+      'moonlight makes flowers bloom','rainbow colors in the sky','wind through the tall trees',
+      'morning dew sparkles brightly','winter snow petals dance lightly','cherry blossoms fall in spring',
+      'autumn leaves turn crimson red','waves wash over sandy shores','the sunset paints the sky',
+      'dawn mist wraps around the forest','clouds hang on the mountain peak','the river flows on quietly',
+      'first snow piles up softly','seagulls soar above the ocean','breeze rolls across the meadow',
+      'the milky way spills at night','moonlight ripples on the lake','flower scent rides the wind',
+      'fireflies light up the forest','green sprouts emerge in spring','winter stars shine so clearly',
+    ],
+    riddle: [
+      'the more you know the less you fear','faster is not always better','a mirror shows your soul',
+      'what letter runs the fastest','flowers only bloom at night','move without making a sound',
+      'what grows larger when you look','what flees when you approach','what vanishes when you speak',
+      'why do memories grow so faint','why does time only move forward','who am i inside a dream',
+      'the smallest thing is the strongest','how does a tree know the sky','do fish dream when they sleep',
+      'where does the wind begin','what sound does silence make','can anything move faster than light',
+      'the weightless thing weighs the most','what has no end at all','what appears when eyes are closed',
+      'alone yet always there are two','the loudest message without words','the farthest place is closest home',
+    ],
+    poem: [
+      'a small star blinks and smiles','quiet moon laughs at night','wind carry my message far',
+      'petals dance as they fall down','clouds drift like fluffy sheep','rain sings a lullaby',
+      'moonlight taps upon the window','stars whisper as they twinkle','the sea is singing gently',
+      'spring sunshine warms my heart','autumn wind delivers letters','winter snow blankets the world',
+      'one flower holds all of spring','birdsong opens up the morning','dream beneath the starlight here',
+      'leaves are singing in the trees','the river tells its stories','the sky is painting pictures',
+      'a warm touch that i miss now','one small flame lights the world','a rainbow born from teardrops',
+      'hope arrives like spring always','love grows from the smallest seed','starlight shines brighter in dark',
+    ],
+    common: [
+      'i love typing fairy forest','practice makes me stronger','fairies fly through the air',
+      'the forest is magical today','every key has a sound','getting better every single day',
+      'mistakes are okay just try again','keep going and you will improve','type fast and type accurately',
+      'typing practice is so much fun','fingers move naturally now','focus and your speed will rise',
+      'beat your record from yesterday','feed your fairy a great sentence','learn new words every day',
+    ],
+  }
+};
+
+// ══════════════════════════════════════════
+//  DECOR ITEMS
+// ══════════════════════════════════════════
+const DECOR_ITEMS = [
+  { id:'mushroom',  emoji:'🍄', name:'버섯 의자',   price:30,  pos:{left:'12%', bottom:'32%'} },
+  { id:'flower',    emoji:'🌸', name:'벚꽃 나무',   price:50,  pos:{left:'20%', bottom:'35%'} },
+  { id:'lantern',   emoji:'🏮', name:'요정 등불',   price:40,  pos:{right:'15%',bottom:'34%'} },
+  { id:'crystal',   emoji:'💎', name:'마법 크리스탈',price:80, pos:{right:'22%',bottom:'36%'} },
+  { id:'rainbow',   emoji:'🌈', name:'무지개 다리', price:100, pos:{left:'35%', bottom:'38%'} },
+  { id:'star',      emoji:'⭐', name:'별 장식',     price:60,  pos:{right:'30%',bottom:'40%'} },
+  { id:'cake',      emoji:'🎂', name:'생일 케이크', price:70,  pos:{left:'28%', bottom:'33%'} },
+  { id:'fountain',  emoji:'⛲', name:'마법 분수',   price:120, pos:{left:'45%', bottom:'35%'} },
+  { id:'picnic',    emoji:'🧺', name:'소풍 바구니', price:55,  pos:{left:'8%',  bottom:'40%'} },
+  { id:'books',     emoji:'📚', name:'숲 도서관',   price:90,  pos:{right:'8%', bottom:'42%'} },
+  { id:'musicbox',  emoji:'🎼', name:'별빛 오르골', price:110, pos:{right:'38%',bottom:'34%'} },
+  { id:'pond',      emoji:'🪷', name:'연꽃 연못',   price:140, pos:{left:'60%', bottom:'31%'} },
+  { id:'tent',      emoji:'⛺', name:'달빛 천막',   price:150, pos:{left:'5%',  bottom:'34%'} },
+  { id:'telescope', emoji:'🔭', name:'별 관측대',   price:180, pos:{right:'5%', bottom:'36%'} },
+  { id:'treehouse', emoji:'🛖', name:'요정 나무집', price:240, pos:{left:'72%', bottom:'38%'} },
+  { id:'portal',    emoji:'🌀', name:'꿈의 포털',   price:300, pos:{right:'45%',bottom:'39%'} },
+];
+
+const GARDEN_STAGES = [
+  {name:'씨앗 화단',need:0,plants:'🌱 · 🌱 · 🌱'},
+  {name:'새싹 정원',need:45,plants:'🌱 🌿 🌱 🌿'},
+  {name:'꽃향기 정원',need:130,plants:'🌷 🌼 🌸 🌿'},
+  {name:'나비 정원',need:260,plants:'🪻 🌻 🦋 🌺'},
+  {name:'별빛 과수원',need:450,plants:'🌳 🍎 🌳 ✨'},
+  {name:'요정의 대정원',need:750,plants:'🌲 🌈 🏵️ 🌳 🦋'}
+];
+
+const ANIMAL_FRIENDS = [
+  {id:'butterfly',emoji:'🦋',name:'반짝나비',need:3,msg:'꽃향기를 따라왔어요'},
+  {id:'squirrel',emoji:'🐿️',name:'도토리 다람쥐',need:10,msg:'타자 소리가 경쾌해요'},
+  {id:'bird',emoji:'🐦',name:'노래새',need:20,msg:'멜로디를 들으러 왔어요'},
+  {id:'rabbit',emoji:'🐇',name:'달빛 토끼',need:35,msg:'함께 산책하고 싶대요'},
+  {id:'deer',emoji:'🦌',name:'은빛 사슴',need:55,msg:'숲의 성장을 축하해요'},
+  {id:'owl',emoji:'🦉',name:'별눈 부엉이',need:80,msg:'밤의 기록을 지켜봐요'}
+];
+
+const FAIRY_LETTERS = [
+  {id:'welcome',level:1,subject:'우리, 좋은 친구가 되자!',body:'숲에 와 줘서 고마워. 네가 키보드를 두드릴 때마다 작은 별이 하나씩 깨어나는 것 같아.'},
+  {id:'level3',level:3,subject:'손가락에서 바람 소리가 나!',body:'처음보다 훨씬 자연스러워졌어. 실수해도 괜찮아. 다시 정확하게 치는 순간 숲은 더 환해져.'},
+  {id:'garden2',garden:2,subject:'정원에 꽃이 피었어',body:'우리가 함께 연습한 문장들이 씨앗의 꿈이었나 봐. 오늘 핀 꽃은 네가 가장 먼저 봐 줘.'},
+  {id:'evolve1',evolve:1,subject:'새 날개가 생긴 날',body:'네 타자 소리를 따라 날다 보니 정말 날개가 생겼어! 앞으로 더 멀리 함께 가자.'},
+  {id:'level8',level:8,subject:'조용히 전하고 싶은 말',body:'꾸준히 찾아와 주는 일이 얼마나 따뜻한지 알아? 오늘도 네 자리를 숲에 남겨 둘게.'},
+  {id:'garden5',garden:5,subject:'대정원의 초대장',body:'이제 이곳은 작은 숲이 아니라 우리만의 왕국이야. 모든 동물 친구와 별빛 축제를 열자!'}
+];
+
+const GIFT_REWARDS = [
+  {id:'coins30',label:'도토리 코인 30개',emoji:'🌰',weight:30,apply:s=>{s.coins+=30;s.stats.coins+=30;}},
+  {id:'coins60',label:'도토리 코인 60개',emoji:'💰',weight:15,apply:s=>{s.coins+=60;s.stats.coins+=60;}},
+  {id:'garden',label:'정원 햇살 35',emoji:'☀️',weight:24,apply:s=>{s.gardenXp+=35;}},
+  {id:'berry',label:'행복 열매 1개',emoji:'🍓',weight:20,apply:s=>{s.inventory.berry=(s.inventory.berry||0)+1;s.happy=Math.min(100,s.happy+20);s.hunger=Math.min(100,s.hunger+15);}},
+  {id:'stardust',label:'별가루와 경험치 40',emoji:'✨',weight:10,apply:s=>{s.inventory.stardust=(s.inventory.stardust||0)+1;s.xp+=40;}},
+  {id:'jackpot',label:'요정의 황금 상자',emoji:'👑',weight:1,apply:s=>{s.coins+=150;s.stats.coins+=150;s.gardenXp+=80;}}
+];
+
+// ══════════════════════════════════════════
+//  PIXEL FAIRY RENDERER
+// ══════════════════════════════════════════
+function drawFairy(ctx, typeId, evolveStage, size=120, animate=false) {
+  const ft = FAIRY_TYPES.find(f=>f.id===typeId) || FAIRY_TYPES[0];
+  const col = ft.colors[Math.min(evolveStage, ft.colors.length-1)];
+  const s = size / 120;
+  ctx.clearRect(0, 0, size, size);
+
+  // 그림자
+  ctx.fillStyle = 'rgba(0,0,0,0.18)';
+  ctx.beginPath();
+  ctx.ellipse(size/2, size-8*s, 22*s, 6*s, 0, 0, Math.PI*2);
+  ctx.fill();
+
+  // stage별 특수 액세서리
+  if (evolveStage >= 1) {
+    // 날개
+    const wx = size/2, wy = size*0.45;
+    ctx.fillStyle = evolveStage >= 3 ? 'rgba(255,217,61,0.5)' : 'rgba(200,220,255,0.45)';
+    ctx.beginPath();
+    ctx.ellipse(wx-28*s, wy, 20*s, 10*s, -0.5, 0, Math.PI*2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(wx+28*s, wy, 20*s, 10*s, 0.5, 0, Math.PI*2);
+    ctx.fill();
+  }
+
+  // 몸통
+  ctx.fillStyle = col;
+  ctx.beginPath();
+  ctx.ellipse(size/2, size*0.58, 22*s, 26*s, 0, 0, Math.PI*2);
+  ctx.fill();
+
+  // 머리
+  ctx.fillStyle = col;
+  ctx.beginPath();
+  ctx.arc(size/2, size*0.34, 24*s, 0, Math.PI*2);
+  ctx.fill();
+
+  // 귀 (동물 종류에 따라)
+  ctx.fillStyle = col;
+  if (typeId === 'bunny') {
+    // 긴 토끼 귀
+    [[size/2-14*s, size*0.14, 6*s, 20*s], [size/2+14*s, size*0.14, 6*s, 20*s]].forEach(([x,y,w,h])=>{
+      ctx.beginPath(); ctx.ellipse(x, y, w, h, 0, 0, Math.PI*2); ctx.fill();
+    });
+    // 귀 안쪽
+    ctx.fillStyle = '#ffb8cc';
+    [[size/2-14*s, size*0.14, 3*s, 14*s], [size/2+14*s, size*0.14, 3*s, 14*s]].forEach(([x,y,w,h])=>{
+      ctx.beginPath(); ctx.ellipse(x, y, w, h, 0, 0, Math.PI*2); ctx.fill();
+    });
+  } else if (typeId === 'cat') {
+    // 고양이 귀
+    ctx.beginPath();
+    ctx.moveTo(size/2-22*s, size*0.2); ctx.lineTo(size/2-12*s, size*0.05); ctx.lineTo(size/2-8*s, size*0.2); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(size/2+22*s, size*0.2); ctx.lineTo(size/2+12*s, size*0.05); ctx.lineTo(size/2+8*s, size*0.2); ctx.fill();
+    ctx.fillStyle = '#ffb8cc';
+    ctx.beginPath(); ctx.moveTo(size/2-18*s,size*0.19); ctx.lineTo(size/2-12*s,size*0.09); ctx.lineTo(size/2-10*s,size*0.19); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(size/2+18*s,size*0.19); ctx.lineTo(size/2+12*s,size*0.09); ctx.lineTo(size/2+10*s,size*0.19); ctx.fill();
+  } else if (typeId === 'fox') {
+    // 여우 귀 (뾰족)
+    ctx.beginPath(); ctx.moveTo(size/2-20*s, size*0.22); ctx.lineTo(size/2-10*s, size*0.04); ctx.lineTo(size/2-4*s, size*0.22); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(size/2+20*s, size*0.22); ctx.lineTo(size/2+10*s, size*0.04); ctx.lineTo(size/2+4*s, size*0.22); ctx.fill();
+    ctx.fillStyle = '#fff0d0';
+    ctx.beginPath(); ctx.moveTo(size/2-16*s,size*0.21); ctx.lineTo(size/2-10*s,size*0.09); ctx.lineTo(size/2-6*s,size*0.21); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(size/2+16*s,size*0.21); ctx.lineTo(size/2+10*s,size*0.09); ctx.lineTo(size/2+6*s,size*0.21); ctx.fill();
+  } else {
+    // 곰 귀 (둥근)
+    [[size/2-20*s, size*0.16, 11*s], [size/2+20*s, size*0.16, 11*s]].forEach(([x,y,r])=>{
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI*2); ctx.fill();
+    });
+    ctx.fillStyle = '#be8560';
+    [[size/2-20*s, size*0.16, 6*s], [size/2+20*s, size*0.16, 6*s]].forEach(([x,y,r])=>{
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI*2); ctx.fill();
+    });
+  }
+
+  // 눈 (반짝반짝)
+  const eyeY = size*0.33;
+  ctx.fillStyle = '#1a1a2e';
+  [[size/2-9*s, eyeY], [size/2+9*s, eyeY]].forEach(([x,y])=>{
+    ctx.beginPath(); ctx.arc(x, y, 5*s, 0, Math.PI*2); ctx.fill();
+  });
+  // 눈 하이라이트
+  ctx.fillStyle = '#fff';
+  [[size/2-7*s, eyeY-2*s], [size/2+11*s, eyeY-2*s]].forEach(([x,y])=>{
+    ctx.beginPath(); ctx.arc(x, y, 2*s, 0, Math.PI*2); ctx.fill();
+  });
+
+  // 볼 빨개
+  ctx.fillStyle = 'rgba(255,150,150,0.35)';
+  [[size/2-16*s, size*0.38], [size/2+16*s, size*0.38]].forEach(([x,y])=>{
+    ctx.beginPath(); ctx.ellipse(x, y, 8*s, 5*s, 0, 0, Math.PI*2); ctx.fill();
+  });
+
+  // 코
+  ctx.fillStyle = typeId === 'fox' ? '#cc5533' : '#cc7799';
+  ctx.beginPath(); ctx.ellipse(size/2, size*0.4, 5*s, 4*s, 0, 0, Math.PI*2); ctx.fill();
+
+  // 입 (웃음)
+  ctx.strokeStyle = '#885566';
+  ctx.lineWidth = 2*s;
+  ctx.beginPath();
+  ctx.moveTo(size/2-6*s, size*0.44);
+  ctx.quadraticCurveTo(size/2, size*0.5, size/2+6*s, size*0.44);
+  ctx.stroke();
+
+  // 작은 발
+  ctx.fillStyle = col;
+  [[size/2-12*s, size*0.84, 10*s, 7*s], [size/2+12*s, size*0.84, 10*s, 7*s]].forEach(([x,y,w,h])=>{
+    ctx.beginPath(); ctx.ellipse(x, y, w, h, 0, 0, Math.PI*2); ctx.fill();
+  });
+
+  // stage 3: 왕관
+  if (evolveStage >= 2) {
+    ctx.fillStyle = '#ffd93d';
+    const crownX = size/2, crownY = size*0.1;
+    ctx.beginPath();
+    ctx.moveTo(crownX-14*s, crownY+6*s);
+    ctx.lineTo(crownX-14*s, crownY-2*s);
+    ctx.lineTo(crownX-6*s, crownY+3*s);
+    ctx.lineTo(crownX, crownY-6*s);
+    ctx.lineTo(crownX+6*s, crownY+3*s);
+    ctx.lineTo(crownX+14*s, crownY-2*s);
+    ctx.lineTo(crownX+14*s, crownY+6*s);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#ff6b6b';
+    ctx.beginPath(); ctx.arc(crownX, crownY-5*s, 3*s, 0, Math.PI*2); ctx.fill();
+  }
+
+  // stage 4: 별 후광
+  if (evolveStage >= 3) {
+    ctx.fillStyle = 'rgba(255,217,61,0.25)';
+    ctx.beginPath(); ctx.arc(size/2, size*0.38, 40*s, 0, Math.PI*2); ctx.fill();
+    // 별들
+    for(let i=0;i<6;i++){
+      const angle = (i/6)*Math.PI*2;
+      const sx = size/2 + Math.cos(angle)*36*s;
+      const sy = size*0.38 + Math.sin(angle)*36*s;
+      ctx.fillStyle = '#ffd93d';
+      ctx.font = `${10*s}px serif`;
+      ctx.textAlign = 'center';
+      ctx.fillText('★', sx, sy+4*s);
+    }
+  }
+}
+
+// ══════════════════════════════════════════
+//  GAME STATE
+// ══════════════════════════════════════════
+let lang = 'ko';         // UI 언어
+let typingLang = 'ko';   // 타이핑 언어 (ko / en / both)
+let currentFairy = null;
+function todayKey(){return new Date().toLocaleDateString('sv-SE');}
+function ensureDailyState(){if(gameState.daily?.date!==todayKey())gameState.daily={date:todayKey(),sentences:0,chars:0,bestTa:0,coins:0,perfect:0};}
+function createDefaultState(){return {
+  version:2,fairy:null,customName:'',evolveStage:0,level:1,xp:0,xpNext:100,
+  hunger:80,happy:70,coins:50,ownedDecor:[],mode:'feed',sound:true,
+  settings:{typingLang:'ko',dialogLang:'ko'},
+  gardenXp:0,gardenStage:0,animals:[],currentAnimal:null,inventory:{berry:0,stardust:0},
+  letters:[],readLetters:[],lastGiftDate:'',lastGift:null,lastSave:'',
+  daily:{date:todayKey(),sentences:0,chars:0,bestTa:0,coins:0,perfect:0},
+  stats:{chars:0,maxWpm:0,sentences:0,totalTyped:0,totalCorrect:0,coins:0,evolves:0,bestCombo:0,songCount:0,visitors:0}
+};}
+let gameState = createDefaultState();
+let currentSentence = '';
+let typedSoFar = '';
+let wpmTimer = null;
+let wpmStart = null;
+let hungerTimer = null;
+let bubbleTimer = null;
+let animFrame = null;
+let worldTimer = null;
+let autoSaveTimer = null;
+let keyHandlerBound = false;
+let inputMistakes = 0;
+let sentenceCombo = 0;
+let fairyAnim = { bounce:0, dancing:false, danceTimer:null };
+
+function normalizeGameState(saved){
+  const base=createDefaultState();
+  const merged={...base,...(saved||{})};
+  merged.stats={...base.stats,...(saved?.stats||{})};
+  merged.daily={...base.daily,...(saved?.daily||{})};
+  merged.inventory={...base.inventory,...(saved?.inventory||{})};
+  merged.settings={...base.settings,...(saved?.settings||{})};
+  merged.ownedDecor=Array.isArray(merged.ownedDecor)?merged.ownedDecor:[];
+  merged.animals=Array.isArray(merged.animals)?merged.animals:[];
+  merged.letters=Array.isArray(merged.letters)?merged.letters:[];
+  merged.readLetters=Array.isArray(merged.readLetters)?merged.readLetters:[];
+  if(merged.daily.date!==todayKey())merged.daily={...base.daily,date:todayKey()};
+  merged.level=Math.max(1,Number(merged.level)||1);merged.xpNext=Math.max(100,Number(merged.xpNext)||100);
+  merged.hunger=Math.max(0,Math.min(100,Number(merged.hunger)||0));merged.happy=Math.max(0,Math.min(100,Number(merged.happy)||0));
+  merged.coins=Math.max(0,Number(merged.coins)||0);merged.gardenXp=Math.max(0,Number(merged.gardenXp)||0);
+  merged.gardenStage=Math.max(0,Math.min(GARDEN_STAGES.length-1,Number(merged.gardenStage)||0));
+  return merged;
+}
+
+// ── 한컴 타속 ──
+let forestBestTa = parseInt(localStorage.getItem('tf_bestTa') || '0');
+
+function calcTa(chars, elapsedMs) {
+  const min = elapsedMs / 60000;
+  return min < 0.005 ? 0 : Math.round(chars / min);
+}
+
+function showSpeedPopup(ta, isBest, anchorEl) {
+  const popup = document.createElement('div');
+  popup.className = 'speed-popup' + (isBest ? ' best' : '');
+  const rect = anchorEl
+    ? anchorEl.getBoundingClientRect()
+    : { left: window.innerWidth/2 - 50, top: window.innerHeight/2 - 80, width: 100 };
+  popup.style.left = (rect.left + rect.width/2 - 60) + 'px';
+  popup.style.top  = (rect.top - 20) + 'px';
+  const mainLine = isBest
+    ? `🏆 최고기록! ${ta.toLocaleString()}타/분`
+    : `✨ ${ta.toLocaleString()}타/분`;
+  const subLine = isBest ? '새 최고 타속 달성! 💕' : '(한컴 타자 기준)';
+  popup.innerHTML = `<div class="sp-main">${mainLine}</div><div class="sp-sub">${subLine}</div>`;
+  document.body.appendChild(popup);
+  setTimeout(() => popup.remove(), 1800);
+}
+
+// ══════════════════════════════════════════
+//  NAVIGATION
+// ══════════════════════════════════════════
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+id).classList.add('active');
+}
+
+function setLang(l) {
+  lang = l;
+  if(gameState?.fairy)gameState.settings.dialogLang=l;
+  document.getElementById('btn-ko').classList.toggle('active', l==='ko');
+  document.getElementById('btn-en').classList.toggle('active', l==='en');
+}
+
+function setTypingLang(t) {
+  typingLang = t;
+  if(gameState?.fairy)gameState.settings.typingLang=t;
+  // 타이틀 버튼
+  ['ko','en','both'].forEach(k => {
+    const tb = document.getElementById('ftbtn-' + k);
+    if (tb) tb.classList.toggle('active', k === t);
+    const gb = document.getElementById('fgbtn-' + k);
+    if (gb) {
+      gb.style.borderColor = k === t ? 'var(--mint)' : '';
+      gb.style.color       = k === t ? 'var(--mint)' : '';
+    }
+  });
+  // 게임 중이면 즉시 새 문장
+  if (gameState.fairy){pickSentence();const input=document.getElementById('game-input');clearImeCarryover(input);input.value='';typedSoFar='';}
+  const label = t === 'ko' ? '한글' : t === 'en' ? '영어' : '혼합';
+  setLog(`타이핑 언어: [${label}] 💕`);
+}
+
+function goSelect() {
+  buildFairyCards();
+  showScreen('select');
+}
+
+function buildFairyCards() {
+  const container = document.getElementById('fairy-cards-container');
+  container.innerHTML = '';
+  FAIRY_TYPES.forEach(ft => {
+    const card = document.createElement('div');
+    card.className = 'fairy-card';
+    const cvs = document.createElement('canvas');
+    cvs.width = 80; cvs.height = 80;
+    cvs.style.imageRendering = 'pixelated';
+    drawFairy(cvs.getContext('2d'), ft.id, 0, 80);
+    card.innerHTML = `
+      <div class="fc-name">${ft.emoji} ${ft.name}</div>
+      <div class="fc-type">${ft.desc.replace('\n','<br>')}</div>
+      <div class="fc-like">💕 좋아해요: ${ft.like}</div>
+    `;
+    card.prepend(cvs);
+    card.onclick = () => selectFairy(ft.id);
+    container.appendChild(card);
+  });
+}
+
+function selectFairy(id) {
+  currentFairy = FAIRY_TYPES.find(f=>f.id===id);
+  gameState=createDefaultState();
+  gameState.settings={typingLang,dialogLang:lang};
+  gameState.fairy=id;
+  gameState.customName=document.getElementById('fairy-custom-name').value.trim().slice(0,8)||currentFairy.name;
+  gameState.letters=['welcome'];
+  startGame();
+  saveGame(true);
+}
+
+function loadGame() {
+  const saved = localStorage.getItem('typingForestSave');
+  if (!saved) { showBubbleMessage('저장된 데이터가 없어요! 새 게임을 시작해주세요 🌱'); return; }
+  try{gameState=normalizeGameState(JSON.parse(saved));}catch(e){showBubbleMessage('저장 데이터가 손상되어 새 게임 선택 화면으로 이동해요.');goSelect();return;}
+  currentFairy = FAIRY_TYPES.find(f=>f.id===gameState.fairy);
+  if (!currentFairy) { goSelect(); return; }
+  startGame();
+}
+
+function saveGame(silent=false) {
+  gameState.lastSave=new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'});
+  localStorage.setItem('typingForestSave', JSON.stringify(gameState));
+  localStorage.setItem('tf_bestTa',forestBestTa);
+  if(!silent)setLog('게임을 저장했어요! 🌟');
+}
+
+// ══════════════════════════════════════════
+//  GAME INIT
+// ══════════════════════════════════════════
+function startGame() {
+  gameState=normalizeGameState(gameState);
+  currentFairy=FAIRY_TYPES.find(f=>f.id===gameState.fairy)||FAIRY_TYPES[0];
+  lang=gameState.settings.dialogLang||lang;typingLang=gameState.settings.typingLang||typingLang;
+  setLang(lang);
+  showScreen('game');
+  buildForest();
+  buildFireflies();
+  renderRoomItems();
+  updateWorld();startWorldClock();
+  renderGarden();checkGardenGrowth();checkAnimalVisitors();renderAnimalVisitor();
+  checkLetters();updateLetterBadge();updateGiftButton();
+  updateStatusBar();
+  setMode(gameState.mode||'feed');
+  startHungerTimer();
+  renderFairy();
+  startFairyAnimation();
+  startAutoSave();
+
+  const displayName=gameState.customName||currentFairy.name;
+  document.getElementById('fairy-nameplate').textContent = displayName;
+  document.getElementById('fairy-name-badge').textContent = '요정: ' + displayName;
+
+  // 타이핑 언어 버튼 상태 동기화
+  setTypingLang(typingLang);
+
+  const input = document.getElementById('game-input');
+  input.focus();
+  bindForestInput(input);
+
+  // 전역 키 리스너
+  if(!keyHandlerBound){document.addEventListener('keydown',handleGlobalKey);keyHandlerBound=true;}
+
+  setTimeout(() => sayBubble(greetMessage()), 600);
+  if(gameState.lastGiftDate!==todayKey())setTimeout(openDailyGift,1200);
+}
+
+function greetMessage() {
+  const displayName=gameState.customName||currentFairy.name;
+  const msgs = lang==='ko'
+    ? [`안녕! 나 ${displayName}이야 💕`, '배고파~ 뭔가 맛있는 거 줘!', '오늘도 같이 놀자!', '어서 와! 기다렸어 🌟']
+    : [`Hi! I'm ${displayName} 💕`, 'I\'m hungry! Feed me please!', 'Let\'s play together!', 'Welcome back! I missed you 🌟'];
+  return msgs[Math.floor(Math.random()*msgs.length)];
+}
+
+// ══════════════════════════════════════════
+//  FOREST BACKGROUND SVG
+// ══════════════════════════════════════════
+function buildForest() {
+  const el = document.getElementById('forest-bg');
+  el.innerHTML = `
+  <svg width="100%" height="100%" viewBox="0 0 800 300" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+    <!-- 땅 -->
+    <rect x="0" y="220" width="800" height="80" fill="#1a3a1a"/>
+    <rect x="0" y="218" width="800" height="6" fill="#2d6a2d"/>
+    <!-- 풀 -->
+    ${[...Array(30)].map((_,i)=>`<rect x="${i*27+2}" y="${208+Math.random()*10|0}" width="3" height="${8+Math.random()*8|0}" fill="#3a8a3a" opacity="${0.5+Math.random()*.5}"/>`).join('')}
+    <!-- 나무들 -->
+    ${buildTrees()}
+    <!-- 버섯 -->
+    <ellipse cx="120" cy="220" rx="12" ry="8" fill="#cc4444"/>
+    <rect x="116" y="212" width="8" height="10" fill="#f0d0b0"/>
+    <ellipse cx="680" cy="220" rx="10" ry="7" fill="#cc7744"/>
+    <rect x="676" y="213" width="8" height="8" fill="#f0d0b0"/>
+    <!-- 꽃들 -->
+    ${buildFlowers()}
+  </svg>`;
+}
+
+function buildTrees() {
+  const positions = [60,180,320,500,640,760,420,100,580];
+  return positions.map((x,i)=>{
+    const h = 80+i*15%60; const w = 30+i*10%30;
+    const col = ['#1a4a1a','#2a6a2a','#0d3a0d','#3a7a1a'][i%4];
+    const tr = Math.round(x-w/2);
+    return `<polygon points="${x},${220-h} ${tr},220 ${tr+w*2},220" fill="${col}" opacity="${0.7+i*.03}"/>
+            <rect x="${x-4}" y="${220-h+h*0.6|0}" width="8" height="${h*0.4|0}" fill="#4a2800" opacity=".6"/>`;
+  }).join('');
+}
+
+function buildFlowers() {
+  const flowers = [];
+  for(let i=0;i<12;i++){
+    const x=40+i*62, y=215+Math.random()*6|0;
+    const col=['#ffb7c5','#ffe5b4','#d4b8ff','#a8e6cf'][i%4];
+    flowers.push(`<circle cx="${x}" cy="${y}" r="4" fill="${col}" opacity=".8"/>
+                  <circle cx="${x}" cy="${y}" r="2" fill="#fff" opacity=".9"/>`);
+  }
+  return flowers.join('');
+}
+
+function buildFireflies() {
+  const wrap = document.getElementById('fireflies');
+  wrap.innerHTML = '';
+  for(let i=0;i<8;i++){
+    const div = document.createElement('div');
+    div.className = 'firefly';
+    div.style.cssText = `left:${10+Math.random()*80}%;bottom:${30+Math.random()*30}%;--fm:${4+Math.random()*4}s;--fmd:${Math.random()*3}s`;
+    wrap.appendChild(div);
+  }
+}
+
+// ══════════════════════════════════════════
+//  WORLD / WEATHER / TIME
+// ══════════════════════════════════════════
+function getWorldInfo(){
+  const now=new Date(),hour=now.getHours(),month=now.getMonth()+1;
+  const phase=hour>=5&&hour<8?'dawn':hour>=8&&hour<17?'day':hour>=17&&hour<20?'sunset':'night';
+  const phaseInfo={dawn:['새벽','🌅'],day:['낮','☀️'],sunset:['노을','🌇'],night:['밤','🌙']}[phase];
+  const dateSeed=Number(todayKey().replaceAll('-',''))%100;
+  let weather=dateSeed<18?'rain':dateSeed<30?'mist':'clear';
+  if((month===12||month<=2)&&dateSeed<24)weather='snow';
+  const weatherInfo={clear:['맑음','✨'],rain:['비','🌧️'],mist:['안개','🌫️'],snow:['눈','❄️']}[weather];
+  return {phase,phaseLabel:phaseInfo[0],phaseIcon:phaseInfo[1],weather,weatherLabel:weatherInfo[0],weatherIcon:weatherInfo[1],hour};
+}
+function updateWorld(){
+  const info=getWorldInfo(),screen=document.getElementById('screen-game');
+  screen.classList.remove('phase-dawn','phase-day','phase-sunset','phase-night');screen.classList.add('phase-'+info.phase);
+  const fx=document.getElementById('weather-fx');fx.className='weather-fx '+(info.weather==='clear'?'':info.weather);
+  document.getElementById('world-chip').textContent=`${info.phaseIcon} ${info.phaseLabel} ${info.hour}시 · ${info.weatherIcon} ${info.weatherLabel}`;
+  const moon=document.querySelector('.moon');moon.title=`${info.phaseLabel} · ${info.weatherLabel}`;
+  buildGameStars(info.phase==='night'||info.phase==='dawn');
+}
+function buildGameStars(show){
+  const wrap=document.getElementById('game-stars');wrap.innerHTML='';if(!show)return;
+  for(let i=0;i<45;i++){const s=document.createElement('span');s.className='star';const z=1+Math.random()*2;s.style.cssText=`width:${z}px;height:${z}px;left:${Math.random()*100}%;top:${8+Math.random()*52}%;--d:${2+Math.random()*3}s;--delay:${Math.random()*2}s`;wrap.appendChild(s);}
+}
+function startWorldClock(){if(worldTimer)clearInterval(worldTimer);worldTimer=setInterval(updateWorld,60000);}
+
+// ══════════════════════════════════════════
+//  GARDEN & ANIMAL FRIENDS
+// ══════════════════════════════════════════
+function checkGardenGrowth(){
+  let nextStage=gameState.gardenStage;
+  GARDEN_STAGES.forEach((stage,i)=>{if(gameState.gardenXp>=stage.need)nextStage=i;});
+  if(nextStage>gameState.gardenStage){
+    gameState.gardenStage=nextStage;gameState.coins+=20+nextStage*10;gameState.stats.coins+=20+nextStage*10;
+    sayBubble(`정원이 ${GARDEN_STAGES[nextStage].name}(으)로 자랐어! 🌸`);setLog(`🌱 정원 성장! ${GARDEN_STAGES[nextStage].name} · 보너스 +${20+nextStage*10}🌰`);playTone('levelup');
+  }
+  renderGarden();checkLetters();
+}
+function renderGarden(){
+  const stage=GARDEN_STAGES[gameState.gardenStage]||GARDEN_STAGES[0];
+  const next=GARDEN_STAGES[gameState.gardenStage+1];
+  const base=stage.need,span=next?next.need-base:1,pct=next?Math.min(100,(gameState.gardenXp-base)/span*100):100;
+  document.getElementById('garden-zone').innerHTML=`<div class="garden-head"><b>🌱 ${stage.name}</b><span>Lv.${gameState.gardenStage+1}</span></div><div class="garden-plants">${stage.plants}</div><div class="garden-track"><div class="garden-fill" style="width:${pct}%"></div></div><div class="garden-hint">${next?`다음 성장까지 ${Math.max(0,next.need-gameState.gardenXp)} 햇살`:'정원이 완전히 자랐어요!'}</div>`;
+}
+function checkAnimalVisitors(){
+  let found=null;
+  ANIMAL_FRIENDS.forEach(friend=>{if(gameState.stats.sentences>=friend.need&&!gameState.animals.includes(friend.id)){gameState.animals.push(friend.id);gameState.stats.visitors++;found=friend;}});
+  if(found){gameState.currentAnimal=found.id;sayBubble(`${found.name} 친구가 놀러 왔어! ${found.emoji}`);setLog(`🐾 새 동물 친구 발견: ${found.name}`);playTone('complete');}
+}
+function renderAnimalVisitor(){
+  const zone=document.getElementById('animal-zone');
+  if(!gameState.animals.length){zone.innerHTML='<div class="animal-card"><div class="animal-emoji">🐾</div><div class="animal-name">누가 찾아올까요?</div><div class="animal-msg">문장을 완성하면 친구들이 와요</div></div>';return;}
+  const index=Math.floor(Date.now()/60000)%gameState.animals.length,id=gameState.currentAnimal||gameState.animals[index];
+  const friend=ANIMAL_FRIENDS.find(a=>a.id===id)||ANIMAL_FRIENDS.find(a=>a.id===gameState.animals[index]);gameState.currentAnimal=friend.id;
+  zone.innerHTML=`<div class="animal-card"><div class="animal-emoji">${friend.emoji}</div><div class="animal-name">${friend.name}</div><div class="animal-msg">${friend.msg}</div></div>`;
+}
+
+// ══════════════════════════════════════════
+//  DAILY GIFT / LETTERS / SUMMARY
+// ══════════════════════════════════════════
+function closeEvent(id){document.getElementById(id).style.display='none';const input=document.getElementById('game-input');if(gameState.fairy&&input)input.focus();}
+function updateGiftButton(){
+  const claimed=gameState.lastGiftDate===todayKey(),btn=document.getElementById('gift-top-btn');
+  btn.textContent=claimed?'🎁 받음':'🎁 선물!';btn.classList.toggle('claimed',claimed);
+}
+function openDailyGift(){
+  const claimed=gameState.lastGiftDate===todayKey();
+  document.getElementById('gift-copy').textContent=claimed?'오늘 선물은 이미 열었어요. 내일 다시 만나요!':'하루 한 번, 요정들이 랜덤 선물을 준비해요.';
+  document.getElementById('gift-result').textContent=claimed&&gameState.lastGift?`${gameState.lastGift.emoji} ${gameState.lastGift.label}`:'두근두근…';
+  const btn=document.getElementById('gift-open-btn');btn.style.display=claimed?'none':'inline-block';document.getElementById('gift-overlay').style.display='flex';
+}
+function claimDailyGift(){
+  if(gameState.lastGiftDate===todayKey())return;
+  const total=GIFT_REWARDS.reduce((n,r)=>n+r.weight,0);let roll=Math.random()*total,reward=GIFT_REWARDS[0];
+  for(const item of GIFT_REWARDS){roll-=item.weight;if(roll<=0){reward=item;break;}}
+  reward.apply(gameState);gameState.lastGiftDate=todayKey();gameState.lastGift={id:reward.id,label:reward.label,emoji:reward.emoji};
+  document.getElementById('gift-result').textContent=`${reward.emoji} ${reward.label}`;document.getElementById('gift-open-btn').style.display='none';
+  checkLevelUp();updateStatusBar();checkGardenGrowth();updateGiftButton();playTone('complete');spawnConfetti();saveGame(true);
+}
+function checkLetters(){
+  FAIRY_LETTERS.forEach(letter=>{const ok=(!letter.level||gameState.level>=letter.level)&&(!letter.garden||gameState.gardenStage>=letter.garden)&&(!letter.evolve||gameState.evolveStage>=letter.evolve);if(ok&&!gameState.letters.includes(letter.id))gameState.letters.push(letter.id);});
+  updateLetterBadge();
+}
+function updateLetterBadge(){const unread=gameState.letters.filter(id=>!gameState.readLetters.includes(id)).length;document.getElementById('letter-badge').textContent=unread?String(unread):'';}
+function openLetters(){
+  const list=document.getElementById('letter-list');list.innerHTML='';
+  gameState.letters.forEach(id=>{const letter=FAIRY_LETTERS.find(l=>l.id===id);if(!letter)return;const unread=!gameState.readLetters.includes(id);const div=document.createElement('div');div.className='letter-card'+(unread?' unread':'');div.innerHTML=`<div class="letter-subject">${unread?'NEW · ':''}${letter.subject}</div><div class="letter-body">${letter.body}</div><div class="letter-date">— ${gameState.customName||currentFairy.name}가 보냄</div>`;list.appendChild(div);});
+  if(!list.children.length)list.innerHTML='<div class="event-copy">아직 도착한 편지가 없어요.</div>';
+  gameState.readLetters=[...new Set([...gameState.readLetters,...gameState.letters])];updateLetterBadge();document.getElementById('letter-overlay').style.display='flex';saveGame(true);
+}
+function openTodaySummary(){
+  const d=gameState.daily,acc=gameState.stats.totalTyped?Math.round(gameState.stats.totalCorrect/gameState.stats.totalTyped*100):100;
+  document.getElementById('today-grid').innerHTML=`<div class="today-card"><div class="today-label">완성 문장</div><div class="today-value">${d.sentences}</div></div><div class="today-card"><div class="today-label">입력 글자</div><div class="today-value">${d.chars}</div></div><div class="today-card"><div class="today-label">오늘 최고</div><div class="today-value">${d.bestTa}</div></div><div class="today-card"><div class="today-label">전체 정확도</div><div class="today-value">${acc}%</div></div>`;
+  document.getElementById('today-message').textContent=d.sentences>=20?'숲 전체가 네 타자 소리로 반짝이고 있어요!':d.sentences>=5?'좋은 리듬이에요. 조금만 더 이어 가 볼까요?':'한 문장씩 천천히 숲을 깨워 보세요.';document.getElementById('today-overlay').style.display='flex';
+}
+function toggleSound(){gameState.sound=!gameState.sound;document.getElementById('sound-btn').textContent=gameState.sound?'🔊':'🔇';setLog(gameState.sound?'소리를 켰어요.':'소리를 껐어요.');saveGame(true);}
+function startAutoSave(){if(autoSaveTimer)clearInterval(autoSaveTimer);autoSaveTimer=setInterval(()=>saveGame(true),30000);}
+
+// ══════════════════════════════════════════
+//  FAIRY ANIMATION LOOP
+// ══════════════════════════════════════════
+function renderFairy(){
+  const canvas=document.getElementById('fairy-canvas');
+  if(!canvas||!gameState.fairy)return;
+  const ctx=canvas.getContext('2d');
+  drawFairy(ctx,gameState.fairy,gameState.evolveStage,canvas.width);
+}
+
+function startFairyAnimation() {
+  if(animFrame) cancelAnimationFrame(animFrame);
+  let t=0;
+  function loop(){
+    t++;
+    const canvas=document.getElementById('fairy-canvas');
+    const ctx = canvas.getContext('2d');
+    const stage = gameState.evolveStage;
+    drawFairy(ctx, gameState.fairy, stage, canvas.width);
+    const bob=Math.sin(t/18)*(fairyAnim.dancing?8:3),tilt=fairyAnim.dancing?Math.sin(t/5)*5:0;
+    canvas.style.transform=`translateY(${bob}px) rotate(${tilt}deg)`;
+
+    // 댄스 중이면 오버레이 하트
+    if(fairyAnim.dancing && t%8===0){
+      spawnParticle(getRandomDanceEmoji());
+    }
+
+    // 배고프면 흔들
+    if(gameState.hunger < 30 && t%30===0){
+      spawnParticle('💦');
+    }
+
+    animFrame = requestAnimationFrame(loop);
+  }
+  loop();
+}
+
+function getRandomDanceEmoji(){
+  return ['💕','✨','🌟','💫','🎵','🌸','💖','⭐'][Math.floor(Math.random()*8)];
+}
+
+function spawnParticle(emoji){
+  const area = document.getElementById('fairy-house');
+  const p = document.createElement('div');
+  p.className = 'particle';
+  p.textContent = emoji;
+  p.style.cssText = `left:${20+Math.random()*60}%;top:${10+Math.random()*40}%`;
+  area.appendChild(p);
+  setTimeout(()=>p.remove(), 1200);
+}
+
+function startDance(){
+  fairyAnim.dancing = true;
+  if(fairyAnim.danceTimer) clearTimeout(fairyAnim.danceTimer);
+  fairyAnim.danceTimer = setTimeout(()=>{ fairyAnim.dancing=false; }, 2000);
+}
+
+// ══════════════════════════════════════════
+//  STATUS BAR
+// ══════════════════════════════════════════
+function updateStatusBar(){
+  const h = Math.round(gameState.hunger);
+  const hp = Math.round(gameState.happy);
+  document.getElementById('hunger-bar').style.width = h+'%';
+  document.getElementById('hunger-val').textContent = h+'%';
+  document.getElementById('happy-bar').style.width = hp+'%';
+  document.getElementById('happy-val').textContent = hp+'%';
+  document.getElementById('xp-bar').style.width = (gameState.xp/gameState.xpNext*100)+'%';
+  document.getElementById('xp-val').textContent = gameState.xp+'/'+gameState.xpNext;
+  document.getElementById('coin-val').textContent = gameState.coins;
+  document.getElementById('today-sentences').textContent=gameState.daily.sentences;
+  document.getElementById('today-best').textContent=gameState.daily.bestTa;
+  document.getElementById('sound-btn').textContent=gameState.sound?'🔊':'🔇';
+  document.getElementById('fairy-lv-badge').textContent =
+    'Lv.'+gameState.level+' '+currentFairy.stages[gameState.evolveStage];
+  document.getElementById('fairy-level-label').textContent = 'Lv.'+gameState.level;
+}
+
+// ══════════════════════════════════════════
+//  TYPING CORE
+// ══════════════════════════════════════════
+function setMode(m){
+  gameState.mode = m;
+  const labels = { feed:'먹이주기', walk:'숲 산책', song:'요정 노래' };
+  const modeDescs = {
+    feed: lang==='ko' ? '▶ 문장을 입력해서 요정에게 먹이를 주세요' : '▶ Type a sentence to feed your fairy',
+    walk: lang==='ko' ? '▶ 산책 문장을 입력해서 요정과 함께 걸어요' : '▶ Type to walk with your fairy in the forest',
+    song: lang==='ko' ? '▶ 타이핑 리듬에 맞춰 요정과 노래해요' : '▶ Type with rhythm and sing with your fairy'
+  };
+  document.getElementById('mode-label').textContent = modeDescs[m] || modeDescs.feed;
+  document.getElementById('prompt-mode-badge').textContent = labels[m]||m;
+  pickSentence();
+  clearImeCarryover(document.getElementById('game-input'));
+  document.getElementById('game-input').value='';
+  typedSoFar='';
+  document.getElementById('game-input').focus();
+}
+
+// ── 중복 방지 문장 큐 ──
+const sentenceQueues = {};
+function getNextSentence(pool) {
+  const key = pool.length + '_' + (pool[0]||'');
+  if (!sentenceQueues[key] || sentenceQueues[key].length === 0) {
+    sentenceQueues[key] = [...pool].sort(() => Math.random() - 0.5);
+  }
+  return sentenceQueues[key].pop();
+}
+
+function pickSentence(){
+  const ft = currentFairy;
+  let pool = [];
+  const focusTags=gameState.mode==='walk'?['nature']:gameState.mode==='song'?['poem','common']:[ft.likeTag,'common'];
+
+  if (typingLang === 'both') {
+    const focused=focusTags.flatMap(tag=>[...(SENTENCES.ko[tag]||[]),...(SENTENCES.en[tag]||[])]);
+    const all=[...Object.values(SENTENCES.ko).flat(),...Object.values(SENTENCES.en).flat()];
+    pool=Math.random()<.72&&focused.length?focused:all;
+  } else {
+    const S = SENTENCES[typingLang];
+    const focused=focusTags.flatMap(tag=>S[tag]||[]);
+    pool=Math.random()<.72&&focused.length?focused:Object.values(S).flat();
+  }
+
+  if (!pool.length) pool = Object.values(SENTENCES.ko).flat();
+  currentSentence = getNextSentence(pool);
+  typedSoFar = '';
+  wpmStart = null;
+  inputMistakes=0;
+  const input=document.getElementById('game-input');if(input)input.value='';
+  updateSentenceDisplay();
+}
+
+function updateSentenceDisplay(){
+  const s = currentSentence, t = typedSoFar;
+  document.getElementById('tw-typed').textContent  = t;
+  const cursor=t.length<s.length?s[t.length]:'';
+  document.getElementById('tw-cursor').textContent = cursor===' '?'\u00a0':cursor;
+  document.getElementById('tw-remain').textContent = s.slice(t.length+1);
+}
+
+function clearImeCarryover(eOrInput){
+  const input=eOrInput?.target||eOrInput;if(!input?.dataset)return;
+  delete input.dataset.imeCarry;delete input.dataset.imeCompleted;delete input.dataset.imeToken;
+}
+function ignoreStaleImeEvent(e){
+  const input=e?.target,carry=input?.dataset?.imeCarry,completed=input?.dataset?.imeCompleted||'';if(!carry)return false;
+  const val=(input.value||'').normalize('NFC');
+  if(e.type==='compositionend'||val===''||val===carry||val===completed||completed.endsWith(val)){input.value='';return true;}
+  clearImeCarryover(input);return false;
+}
+function hasHangul(text){return /[ㄱ-ㅎㅏ-ㅣ가-힣]/.test(text);}
+function bindForestInput(input){
+  if(!input)return;
+  input.oncompositionstart=clearImeCarryover;input.oninput=handleInput;input.oncompositionend=handleInput;
+}
+function renewForestInput(input){
+  if(!input)return input;
+  const fresh=input.cloneNode(true);fresh.value='';fresh.classList.remove('error','correct');clearImeCarryover(fresh);
+  input.oninput=null;input.oncompositionstart=null;input.oncompositionend=null;
+  input.replaceWith(fresh);bindForestInput(fresh);
+  try{fresh.focus({preventScroll:true});}catch(e){fresh.focus();}
+  return fresh;
+}
+function clearCompletedInput(input,protectIme,completedText){
+  input.value='';return protectIme?renewForestInput(input):input;
+}
+
+function handleInput(e){
+  if(ignoreStaleImeEvent(e))return;
+  const val = e.target.value.normalize('NFC');
+  if(!currentSentence) return;
+  const s = currentSentence.normalize('NFC');
+  if(e.isComposing&&!s.startsWith(val))return;
+
+  if(s.startsWith(val)){
+    const delta=Math.max(0,val.length-typedSoFar.length);
+    if(!wpmStart&&val.length)wpmStart=Date.now();
+    typedSoFar = val;
+    gameState.stats.totalTyped+=delta;gameState.stats.totalCorrect+=delta;gameState.stats.chars+=delta;
+    gameState.daily.chars+=delta;
+    if(delta)playTone('type');
+    updateSentenceDisplay();
+
+    if(val === s){
+      // 문장 완성 — elapsed 전달
+      const elapsed = Date.now() - (wpmStart||Date.now()-1000);
+      gameState.stats.sentences++;
+      gameState.daily.sentences++;
+      sentenceCombo++;gameState.stats.bestCombo=Math.max(gameState.stats.bestCombo,sentenceCombo);
+      completeSentence(s, elapsed);
+      clearCompletedInput(e.target,e.isComposing||hasHangul(s),s);
+      typedSoFar = '';
+      wpmStart = null;
+    }
+  } else {
+    // 오타
+    if(e.isComposing)return;
+    gameState.stats.totalTyped++;inputMistakes++;sentenceCombo=0;e.target.value=typedSoFar;
+    e.target.classList.add('error');
+    setTimeout(()=>e.target.classList.remove('error'), 250);
+    playTone('error');
+  }
+}
+
+function completeSentence(sentence, elapsed){
+  ensureDailyState();
+  const ft = currentFairy;
+  const isLiked=[...(SENTENCES.ko[ft.likeTag]||[]),...(SENTENCES.en[ft.likeTag]||[])].includes(sentence);
+
+  // 한컴 타속 계산
+  const ta = calcTa(sentence.length, elapsed);
+  const isBest = ta > forestBestTa && elapsed > 600;
+  if (isBest) {
+    forestBestTa = ta;
+    localStorage.setItem('tf_bestTa', ta);
+  }
+  if (ta > gameState.stats.maxWpm) gameState.stats.maxWpm = ta;
+  gameState.daily.bestTa=Math.max(gameState.daily.bestTa,ta);
+  document.getElementById('wpm-val').textContent = ta;
+
+  // 타속 팝업 (요정 위에)
+  const anchor = document.getElementById('fairy-canvas');
+  showSpeedPopup(ta, isBest, anchor);
+
+  const modeBonus=gameState.mode==='song'?1.18:gameState.mode==='walk'?1.1:1;
+  const comboBonus=1+Math.min(20,sentenceCombo*2)/100;
+  const xpGain  = Math.round((isLiked ? ta*0.08+15 : ta*0.05+8)*modeBonus*comboBonus);
+  const coinGain = Math.max(1,Math.round((isLiked ? Math.floor(ta/60)+3 : Math.floor(ta/80)+1)*comboBonus));
+
+  gameState.xp      += xpGain;
+  gameState.coins   += coinGain;
+  gameState.stats.coins += coinGain;
+  gameState.daily.coins+=coinGain;
+  gameState.hunger=Math.min(100,gameState.hunger+(gameState.mode==='feed'?16:8));
+  gameState.happy=Math.min(100,gameState.happy+(gameState.mode==='walk'?15:gameState.mode==='song'?18:8));
+  if(inputMistakes===0)gameState.daily.perfect++;
+  const world=getWorldInfo(),gardenGain=Math.round((8+sentence.length/6+(gameState.mode==='walk'?7:0))*(world.weather==='rain'?1.25:1));
+  gameState.gardenXp+=gardenGain;
+  if(gameState.mode==='song'){gameState.stats.songCount++;playFairyMelody(ta);}
+
+  startDance();
+  playTone('complete');
+
+  if(isLiked){
+    sayBubble(lang==='ko' ? `와! 이거 최고야! (+${xpGain}XP 💕)` : `I love this! (+${xpGain}XP 💕)`);
+    for(let i=0;i<5;i++) setTimeout(()=>spawnParticle('💖'),i*150);
+  } else {
+    const msgs_ko=['냠냠~ 맛있어!','고마워! 더 줘!','배부르다~ 😊','오늘도 맛있어!'];
+    const msgs_en=['Yummy! So good!','Thank you! More!','I\'m full~ 😊','Delicious!'];
+    sayBubble((lang==='ko'?msgs_ko:msgs_en)[Math.floor(Math.random()*4)] + ` (+${xpGain}XP)`);
+  }
+
+  setLog(lang==='ko'
+    ? `"${sentence.slice(0,12)}${sentence.length>12?'...':''}" 완성! +${xpGain}XP +${coinGain}🌰 / ${ta}타/분`
+    : `Completed! +${xpGain}XP +${coinGain}🌰 / ${ta} cpm`);
+
+  updateStatusBar();
+  checkLevelUp();
+  checkGardenGrowth();checkAnimalVisitors();renderAnimalVisitor();checkLetters();
+  if(gameState.stats.sentences%5===0)saveGame(true);
+  pickSentence();
+  if(!document.getElementById('game-input').dataset.imeCarry)document.getElementById('game-input').focus();
+}
+
+// ══════════════════════════════════════════
+//  LEVEL UP / EVOLVE
+// ══════════════════════════════════════════
+function checkLevelUp(){
+  while(gameState.xp >= gameState.xpNext){
+    gameState.xp -= gameState.xpNext;
+    gameState.level++;
+    gameState.xpNext = Math.round(gameState.xpNext*1.35);
+    playTone('levelup');
+    setLog(lang==='ko' ? `🌟 레벨 업! Lv.${gameState.level}` : `🌟 Level Up! Lv.${gameState.level}`);
+    spawnParticle('🌟');
+    spawnParticle('✨');
+
+    // 진화 체크
+    const evolveXp = currentFairy.evolveAt;
+    const totalXp = calcTotalXp();
+    for(let i=0;i<evolveXp.length;i++){
+      if(totalXp >= evolveXp[i] && gameState.evolveStage === i){
+        setTimeout(()=>triggerEvolve(i+1), 500);
+        break;
+      }
+    }
+  }
+  updateStatusBar();
+}
+
+function calcTotalXp(){
+  let total = gameState.xp;
+  let next = 100;
+  for(let i=1;i<gameState.level;i++){ total+=next; next=Math.round(next*1.35); }
+  return total;
+}
+
+function triggerEvolve(newStage){
+  const ft = currentFairy;
+  gameState.stats.evolves++;
+
+  const ol = document.getElementById('evolve-overlay');
+  // 이전 모습
+  const fromCtx = document.getElementById('evolve-from').getContext('2d');
+  drawFairy(fromCtx, ft.id, newStage-1, 80);
+  // 새 모습
+  const toCtx = document.getElementById('evolve-to').getContext('2d');
+  drawFairy(toCtx, ft.id, newStage, 80);
+
+  document.getElementById('evolve-sub').textContent =
+    ft.stages[newStage-1]+' → '+ft.stages[newStage];
+
+  ol.style.display = 'flex';
+  gameState.evolveStage = newStage;
+  renderFairy();checkLetters();
+  spawnConfetti();
+  playTone('evolve');
+}
+
+function closeEvolve(){
+  document.getElementById('evolve-overlay').style.display='none';
+  sayBubble(lang==='ko'
+    ? `나 진화했어! 이제 ${currentFairy.stages[gameState.evolveStage]}야! ✨`
+    : `I evolved! I'm now ${currentFairy.stages[gameState.evolveStage]}! ✨`);
+  updateStatusBar();
+  renderFairy();saveGame(true);
+}
+
+function spawnConfetti(){
+  const colors=['#ffd93d','#ff6b6b','#a8e6cf','#d4b8ff','#ffaaa5'];
+  for(let i=0;i<30;i++){
+    const d = document.createElement('div');
+    d.className='confetti';
+    d.style.cssText=`left:${Math.random()*100}%;width:8px;height:8px;background:${colors[i%5]};border-radius:${Math.random()>0.5?'50%':'2px'};--cd:${1+Math.random()}s;--cdelay:${Math.random()*0.5}s`;
+    document.body.appendChild(d);
+    setTimeout(()=>d.remove(), 2500);
+  }
+}
+
+// ══════════════════════════════════════════
+//  HUNGER DECAY
+// ══════════════════════════════════════════
+function startHungerTimer(){
+  if(hungerTimer) clearInterval(hungerTimer);
+  hungerTimer = setInterval(()=>{
+    gameState.hunger = Math.max(0, gameState.hunger-1.5);
+    gameState.happy  = Math.max(0, gameState.happy-0.8);
+    if(gameState.hunger<20 && Math.random()<0.15){
+      sayBubble(lang==='ko'?'배고파... 밥 줘... 🥺':'I\'m so hungry... 🥺');
+    }
+    updateStatusBar();
+  }, 8000);
+}
+
+// ══════════════════════════════════════════
+//  SPEECH BUBBLE
+// ══════════════════════════════════════════
+function sayBubble(msg){
+  const b = document.getElementById('speech-bubble');
+  b.textContent = msg;
+  b.style.display = 'block';
+  if(bubbleTimer) clearTimeout(bubbleTimer);
+  bubbleTimer = setTimeout(()=>{ b.style.display='none'; }, 2800);
+}
+
+function showBubbleMessage(msg){
+  if(document.getElementById('screen-game').classList.contains('active')){sayBubble(msg);return;}
+  document.querySelector('.forest-toast')?.remove();const toast=document.createElement('div');toast.className='forest-toast';toast.textContent=msg;document.body.appendChild(toast);setTimeout(()=>toast.remove(),2600);
+}
+
+// ══════════════════════════════════════════
+//  DECOR
+// ══════════════════════════════════════════
+function openDecor(){
+  const grid = document.getElementById('decor-grid');
+  grid.innerHTML='';
+  document.getElementById('decor-coin').textContent = gameState.coins;
+  DECOR_ITEMS.forEach(item=>{
+    const owned = gameState.ownedDecor.includes(item.id);
+    const div = document.createElement('div');
+    div.className='decor-item'+(owned?' owned':'');
+    div.innerHTML=`<span class="decor-emoji">${item.emoji}</span>
+      <div class="decor-name">${item.name}</div>
+      ${owned
+        ? '<div class="decor-owned">✓ 배치됨</div>'
+        : `<div class="decor-price">🌰 ${item.price}</div>`}`;
+    if(!owned) div.onclick=()=>buyDecor(item);
+    grid.appendChild(div);
+  });
+  document.getElementById('decor-overlay').style.display='flex';
+}
+
+function buyDecor(item){
+  if(gameState.coins<item.price){ sayBubble(lang==='ko'?'코인이 부족해요!':'Not enough coins!'); return; }
+  gameState.coins -= item.price;
+  gameState.ownedDecor.push(item.id);
+  renderRoomItems();
+  openDecor();
+  playTone('complete');
+  updateStatusBar();saveGame(true);
+  setLog(lang==='ko'?`${item.name} 배치 완료! 🏡`:`${item.name} placed! 🏡`);
+}
+
+function closeDecor(){
+  document.getElementById('decor-overlay').style.display='none';
+  document.getElementById('game-input').focus();
+}
+
+function renderRoomItems(){
+  const wrap = document.getElementById('room-items');
+  wrap.innerHTML='';
+  gameState.ownedDecor.forEach(id=>{
+    const item = DECOR_ITEMS.find(d=>d.id===id);
+    if(!item) return;
+    const div = document.createElement('div');
+    div.className='room-item';
+    div.textContent = item.emoji;
+    Object.assign(div.style, item.pos);
+    wrap.appendChild(div);
+  });
+}
+
+// ══════════════════════════════════════════
+//  COLLECTION
+// ══════════════════════════════════════════
+function openCollection(){
+  const wrap = document.getElementById('fairy-collection');
+  wrap.innerHTML='';
+  FAIRY_TYPES.forEach(ft=>{
+    const unlocked = gameState.fairy===ft.id;
+    const div = document.createElement('div');
+    div.className='coll-card '+(unlocked?'unlocked':'locked');
+    const cvs=document.createElement('canvas');
+    cvs.width=60;cvs.height=60;cvs.style.imageRendering='pixelated';
+    div.appendChild(cvs);
+    if(unlocked) drawFairy(cvs.getContext('2d'), ft.id, gameState.evolveStage, 60);
+    div.innerHTML+=`<div class="coll-name">${unlocked?ft.emoji:'?'} ${unlocked?ft.name:'미발견'}</div>
+      <div class="coll-stage">${unlocked?ft.stages[gameState.evolveStage]:'???'}</div>`;
+    div.prepend(cvs);
+    wrap.appendChild(div);
+  });
+  ANIMAL_FRIENDS.forEach(friend=>{
+    const unlocked=gameState.animals.includes(friend.id),div=document.createElement('div');div.className='coll-card '+(unlocked?'unlocked':'locked');
+    div.innerHTML=`<div style="font-size:44px">${unlocked?friend.emoji:'❔'}</div><div class="coll-name">${unlocked?friend.name:'미발견 친구'}</div><div class="coll-stage">${unlocked?friend.msg:`${friend.need}문장 뒤에 방문`}</div>`;wrap.appendChild(div);
+  });
+  document.getElementById('collection-overlay').style.display='flex';
+}
+
+function closeCollection(){
+  document.getElementById('collection-overlay').style.display='none';
+  document.getElementById('game-input').focus();
+}
+
+// ══════════════════════════════════════════
+//  STATS
+// ══════════════════════════════════════════
+function openStats(){
+  const s = gameState.stats;
+  document.getElementById('st-chars').textContent  = s.chars.toLocaleString();
+  document.getElementById('st-wpm').textContent    = s.maxWpm;
+  document.getElementById('st-sents').textContent  = s.sentences;
+  document.getElementById('st-acc').textContent    = s.totalTyped>0
+    ? Math.round(s.totalCorrect/s.totalTyped*100)+'%' : '100%';
+  document.getElementById('st-coins').textContent  = s.coins;
+  document.getElementById('st-evo').textContent    = s.evolves;
+  document.getElementById('st-combo').textContent  = s.bestCombo||0;
+  document.getElementById('st-garden').textContent = (gameState.gardenStage+1)+'단계';
+  document.getElementById('st-animals').textContent= gameState.animals.length+'/'+ANIMAL_FRIENDS.length;
+  document.getElementById('st-songs').textContent  = s.songCount||0;
+  document.getElementById('stats-overlay').style.display='flex';
+}
+
+function closeStats(){
+  document.getElementById('stats-overlay').style.display='none';
+  document.getElementById('game-input').focus();
+}
+
+// ══════════════════════════════════════════
+//  GLOBAL KEY HANDLER
+// ══════════════════════════════════════════
+function handleGlobalKey(e){
+  // 입력창 포커스 중이면 모드 단축키 무시
+  if(document.activeElement===document.getElementById('game-input')) return;
+
+  const key = e.key.toLowerCase();
+  if(key==='f') setMode('feed');
+  else if(key==='w') setMode('walk');
+  else if(key==='m') setMode('song');
+  else if(key==='d') openDecor();
+  else if(key==='c') openCollection();
+  else if(key==='s' && !e.ctrlKey) openStats();
+  else if(key==='t') openTodaySummary();
+}
+
+// Ctrl+S 저장
+document.addEventListener('keydown', e=>{
+  if(e.ctrlKey && e.key==='s'){ e.preventDefault(); if(gameState.fairy) saveGame(); }
+});
+window.addEventListener('beforeunload',()=>{if(gameState.fairy)saveGame(true);});
+
+// ══════════════════════════════════════════
+//  MINI LOG
+// ══════════════════════════════════════════
+function setLog(msg){
+  document.getElementById('mini-log-text').textContent = msg;
+}
+
+// ══════════════════════════════════════════
+//  AUDIO (요정 느낌 효과음)
+// ══════════════════════════════════════════
+const AC = window.AudioContext||window.webkitAudioContext;
+let ac=null;
+function getAC(){ if(!ac) ac=new AC(); return ac; }
+
+function playFairyMelody(ta){
+  if(!gameState.sound)return;
+  try{
+    const ctx=getAC(),now=ctx.currentTime,notes=[523,659,784,880,1047],step=Math.max(.07,Math.min(.18,18/Math.max(120,ta)));
+    notes.forEach((freq,i)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.connect(g);g.connect(ctx.destination);const t=now+i*step;o.type=i%2?'triangle':'sine';o.frequency.setValueAtTime(freq,t);g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.001,t+step*.9);o.start(t);o.stop(t+step);});
+  }catch(e){}
+}
+
+function playTone(type){
+  if(gameState&&!gameState.sound)return;
+  try{
+    const ctx=getAC(); const now=ctx.currentTime;
+    const o=ctx.createOscillator(); const g=ctx.createGain();
+    o.connect(g); g.connect(ctx.destination);
+
+    if(type==='type'){
+      // 또랑또랑 요정 소리
+      o.type='sine';
+      o.frequency.setValueAtTime(880+Math.random()*200, now);
+      o.frequency.exponentialRampToValueAtTime(660, now+0.06);
+      g.gain.setValueAtTime(0.06, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now+0.08);
+      o.start(now); o.stop(now+0.08);
+    } else if(type==='complete'){
+      // 문장 완성 — 아름다운 화음
+      [523,659,784].forEach((f,i)=>{
+        const o2=ctx.createOscillator(); const g2=ctx.createGain();
+        o2.connect(g2); g2.connect(ctx.destination);
+        const t=now+i*0.08;
+        o2.type='sine'; o2.frequency.setValueAtTime(f,t);
+        g2.gain.setValueAtTime(0.12,t); g2.gain.exponentialRampToValueAtTime(0.001,t+0.3);
+        o2.start(t); o2.stop(t+0.3);
+      });
+      return;
+    } else if(type==='error'){
+      o.type='sawtooth';
+      o.frequency.setValueAtTime(180,now);
+      g.gain.setValueAtTime(0.08,now); g.gain.exponentialRampToValueAtTime(0.001,now+0.12);
+      o.start(now); o.stop(now+0.12);
+    } else if(type==='levelup'){
+      [523,659,784,1047].forEach((f,i)=>{
+        const o2=ctx.createOscillator(); const g2=ctx.createGain();
+        o2.connect(g2); g2.connect(ctx.destination);
+        const t=now+i*0.1;
+        o2.type='sine'; o2.frequency.setValueAtTime(f,t);
+        g2.gain.setValueAtTime(0.14,t); g2.gain.exponentialRampToValueAtTime(0.001,t+0.2);
+        o2.start(t); o2.stop(t+0.2);
+      });
+      return;
+    } else if(type==='evolve'){
+      // 진화 — 마법 같은 상승 소리
+      [262,330,392,523,659,784,1047].forEach((f,i)=>{
+        const o2=ctx.createOscillator(); const g2=ctx.createGain();
+        o2.connect(g2); g2.connect(ctx.destination);
+        const t=now+i*0.12;
+        o2.type='sine'; o2.frequency.setValueAtTime(f,t);
+        g2.gain.setValueAtTime(0.15,t); g2.gain.exponentialRampToValueAtTime(0.001,t+0.25);
+        o2.start(t); o2.stop(t+0.25);
+      });
+      return;
+    }
+  }catch(e){}
+}
+
+// ══════════════════════════════════════════
+//  TITLE SCREEN INIT
+// ══════════════════════════════════════════
+(function initTitle(){
+  // 별 생성
+  const wrap = document.getElementById('title-stars');
+  for(let i=0;i<60;i++){
+    const s=document.createElement('div');
+    s.className='star';
+    const sz=1+Math.random()*2;
+    s.style.cssText=`width:${sz}px;height:${sz}px;left:${Math.random()*100}%;top:${Math.random()*100}%;--d:${1.5+Math.random()*3}s;--delay:${Math.random()*3}s`;
+    wrap.appendChild(s);
+  }
+
+  // 타이틀 요정
+  const cvs = document.getElementById('title-fairy-canvas');
+  const ctx = cvs.getContext('2d');
+  drawFairy(ctx, 'bear', 0, 120);
+
+  // 타이틀 요정 반짝 애니메이션
+  let titleT=0;
+  function titleLoop(){
+    titleT++;
+    if(titleT%90===0){
+      drawFairy(ctx,'bear',0,120);
+    }
+    requestAnimationFrame(titleLoop);
+  }
+  titleLoop();
+})();
+</script>
+</body>
+</html>
