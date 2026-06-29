@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#191432">
+  <meta name="description" content="타이핑 포레스트와 타이핑 퀘스트를 즐기는 가요미의 타이핑 연습 게임">
+  <title>가요미의 타이핑 연습 게임</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #fffaf0;
+      --muted: #c8c1dd;
+      --line: rgba(255, 255, 255, .16);
+      --shadow: 0 24px 60px rgba(5, 3, 18, .42);
+    }
+
+    * { box-sizing: border-box; }
+
+    html { min-height: 100%; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      overflow-x: hidden;
+      color: var(--ink);
+      font-family: "Pretendard", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(81, 223, 147, .17), transparent 28rem),
+        radial-gradient(circle at 88% 16%, rgba(255, 187, 65, .16), transparent 26rem),
+        linear-gradient(145deg, #11182f 0%, #1c1333 50%, #101a31 100%);
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      opacity: .3;
+      background-image:
+        radial-gradient(circle, #fff 0 1px, transparent 1.5px),
+        radial-gradient(circle, #fff 0 1px, transparent 1.5px);
+      background-position: 0 0, 36px 42px;
+      background-size: 82px 82px;
+      mask-image: linear-gradient(to bottom, #000, transparent 68%);
+    }
+
+    .page {
+      width: min(1240px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 54px 0 34px;
+    }
+
+    .hero {
+      position: relative;
+      margin-bottom: 36px;
+      text-align: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      margin: 0 0 12px;
+      padding: 8px 15px;
+      border: 1px solid rgba(255, 255, 255, .14);
+      border-radius: 999px;
+      color: #eee9ff;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: .04em;
+      background: rgba(255, 255, 255, .07);
+      box-shadow: inset 0 1px rgba(255, 255, 255, .08);
+    }
+
+    .eyebrow-icon { color: #ffd56b; }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(34px, 5vw, 65px);
+      line-height: 1.12;
+      letter-spacing: -.055em;
+      word-break: keep-all;
+      text-wrap: balance;
+      text-shadow: 0 5px 22px rgba(7, 3, 23, .38);
+    }
+
+    h1 span {
+      color: #ffe080;
+      background: linear-gradient(135deg, #fff5b7, #ffbd59);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      margin: 15px auto 0;
+      color: var(--muted);
+      font-size: clamp(17px, 2vw, 21px);
+      font-weight: 700;
+      word-break: keep-all;
+    }
+
+    .games {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+    }
+
+    .game-card {
+      --accent: #61dd91;
+      --accent2: #b8ff8a;
+      --glow: rgba(73, 222, 135, .28);
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      min-width: 0;
+      padding: 15px;
+      border: 1px solid var(--line);
+      border-radius: 30px;
+      background: linear-gradient(160deg, rgba(255, 255, 255, .1), rgba(255, 255, 255, .045));
+      box-shadow: var(--shadow), inset 0 1px rgba(255, 255, 255, .11);
+      transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease;
+    }
+
+    .game-card.quest {
+      --accent: #ffb83e;
+      --accent2: #ffdf73;
+      --glow: rgba(255, 181, 56, .27);
+    }
+
+    .game-card::after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      width: 260px;
+      height: 260px;
+      right: -120px;
+      bottom: -130px;
+      border-radius: 50%;
+      background: var(--glow);
+      filter: blur(18px);
+    }
+
+    .game-card:hover {
+      transform: translateY(-6px);
+      border-color: color-mix(in srgb, var(--accent) 62%, white 10%);
+      box-shadow: 0 28px 70px rgba(5, 3, 18, .5), 0 0 34px var(--glow);
+    }
+
+    .art {
+      position: relative;
+      overflow: hidden;
+      aspect-ratio: 16 / 9;
+      border-radius: 20px;
+      background: #123a30;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .11);
+    }
+
+    .quest .art { background: #171c46; }
+    .art svg { display: block; width: 100%; height: 100%; }
+
+    .badge {
+      position: absolute;
+      top: 28px;
+      left: 28px;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 12px;
+      border: 1px solid rgba(255, 255, 255, .22);
+      border-radius: 999px;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: .04em;
+      background: rgba(10, 10, 25, .52);
+      backdrop-filter: blur(8px);
+    }
+
+    .content { padding: 24px 16px 16px; }
+
+    .title-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .game-title {
+      margin: 0;
+      color: var(--accent2);
+      font-size: clamp(27px, 3vw, 39px);
+      line-height: 1.15;
+      letter-spacing: -.04em;
+      word-break: keep-all;
+    }
+
+    .number {
+      flex: 0 0 auto;
+      color: rgba(255, 255, 255, .25);
+      font-size: 25px;
+      font-weight: 900;
+    }
+
+    .description {
+      min-height: 56px;
+      margin: 12px 0 22px;
+      color: #d8d2e7;
+      font-size: 17px;
+      font-weight: 650;
+      line-height: 1.65;
+      word-break: keep-all;
+    }
+
+    .play-button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 11px;
+      min-height: 62px;
+      padding: 14px 22px;
+      border: 2px solid rgba(255, 255, 255, .18);
+      border-radius: 17px;
+      color: #102219;
+      font-size: 19px;
+      font-weight: 950;
+      text-decoration: none;
+      background: linear-gradient(135deg, var(--accent2), var(--accent));
+      box-shadow: 0 12px 28px var(--glow), inset 0 1px rgba(255, 255, 255, .48);
+      transition: transform .2s ease, filter .2s ease, box-shadow .2s ease;
+    }
+
+    .quest .play-button { color: #30200a; }
+
+    .play-button:hover {
+      transform: translateY(-2px) scale(1.01);
+      filter: brightness(1.08);
+      box-shadow: 0 15px 34px var(--glow), inset 0 1px rgba(255, 255, 255, .54);
+    }
+
+    .play-button:active { transform: translateY(1px); }
+
+    .play-button:focus-visible {
+      outline: 4px solid #fff;
+      outline-offset: 4px;
+    }
+
+    .arrow {
+      display: grid;
+      place-items: center;
+      width: 29px;
+      height: 29px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, .14);
+    }
+
+    footer {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 9px;
+      margin-top: 28px;
+      color: #aaa3c2;
+      font-size: 14px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    @media (max-width: 760px) {
+      .page { width: min(100% - 24px, 620px); padding-top: 34px; }
+      .hero { margin-bottom: 26px; }
+      .games { grid-template-columns: 1fr; gap: 18px; }
+      .game-card { border-radius: 24px; padding: 11px; }
+      .art { border-radius: 16px; }
+      .content { padding: 20px 11px 12px; }
+      .description { min-height: 0; font-size: 16px; }
+      .play-button { min-height: 58px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="hero">
+      <p class="eyebrow"><span class="eyebrow-icon">★</span> 오늘도 즐거운 글자 모험</p>
+      <h1><span>가요미</span>의 타이핑 연습 게임</h1>
+      <p class="subtitle">하고 싶은 게임을 골라서 신나게 시작해 봐요!</p>
+    </header>
+
+    <section class="games" aria-label="타이핑 게임 선택">
+      <article class="game-card forest">
+        <div class="badge">🌿 숲속 타이핑</div>
+        <div class="art">
+          <svg viewBox="0 0 800 450" role="img" aria-label="반짝이는 숲에서 요정과 함께 타이핑하는 모습">
+            <defs>
+              <linearGradient id="forestSky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#152c4b"/>
+                <stop offset=".62" stop-color="#185b4b"/>
+                <stop offset="1" stop-color="#163a2a"/>
+              </linearGradient>
+              <linearGradient id="forestGround" x1="0" y1="0" x2="1" y2="1">
+                <stop stop-color="#17432c"/>
+                <stop offset="1" stop-color="#0b281c"/>
+              </linearGradient>
+              <filter id="forestGlow"><feGaussianBlur stdDeviation="7"/></filter>
+            </defs>
+            <rect width="800" height="450" fill="url(#forestSky)"/>
+            <circle cx="655" cy="82" r="46" fill="#d8ffd5" opacity=".78"/>
+            <circle cx="655" cy="82" r="68" fill="#b8ffc6" opacity=".12" filter="url(#forestGlow)"/>
+            <path d="M0 320 Q130 270 260 326 T520 315 T800 310 V450 H0Z" fill="url(#forestGround)"/>
+            <g fill="#0a281d">
+              <path d="M40 330 78 115l35 215z"/><path d="M72 188 25 257h100z"/><path d="M90 150 40 227h110z"/>
+              <path d="m700 330 35-222 38 222z"/><path d="m735 175-60 95h125z"/><path d="m742 130-58 94h116z"/>
+              <path d="m602 326 28-170 30 170z"/><path d="m628 180-47 81h98z"/>
+            </g>
+            <g opacity=".8">
+              <circle cx="178" cy="83" r="4" fill="#fff7a8"/><circle cx="263" cy="130" r="3" fill="#d3ff8d"/>
+              <circle cx="509" cy="77" r="4" fill="#fff7a8"/><circle cx="570" cy="162" r="3" fill="#d3ff8d"/>
+              <circle cx="322" cy="72" r="2.5" fill="#fff"/>
+            </g>
+            <g transform="translate(310 130)">
+              <ellipse cx="88" cy="76" rx="47" ry="74" fill="#c8fff1" opacity=".24" transform="rotate(-28 88 76)"/>
+              <ellipse cx="192" cy="76" rx="47" ry="74" fill="#c8fff1" opacity=".24" transform="rotate(28 192 76)"/>
+              <circle cx="140" cy="73" r="47" fill="#ffd7b0"/>
+              <path d="M94 73q7-59 49-58 52 0 49 60-27-31-79-15z" fill="#6547a9"/>
+              <circle cx="123" cy="75" r="5" fill="#322342"/><circle cx="158" cy="75" r="5" fill="#322342"/>
+              <path d="M126 96q14 12 28 0" fill="none" stroke="#c36c70" stroke-width="5" stroke-linecap="round"/>
+              <path d="M101 123q39-25 78 0l19 91H82z" fill="#a374ed"/>
+              <path d="m105 139 34 28 35-28" fill="none" stroke="#f5e7ff" stroke-width="7" stroke-linejoin="round"/>
+              <circle cx="140" cy="167" r="8" fill="#ffe873"/>
+              <path d="m211 123 18-31" stroke="#e8c6ff" stroke-width="6" stroke-linecap="round"/>
+              <circle cx="231" cy="88" r="12" fill="#fff3a6"/>
+              <circle cx="231" cy="88" r="24" fill="#fff3a6" opacity=".24" filter="url(#forestGlow)"/>
+            </g>
+            <g transform="translate(210 338)">
+              <rect width="380" height="68" rx="18" fill="#edf9e9"/>
+              <g fill="#d2e8cf">
+                <rect x="21" y="17" width="43" height="34" rx="7"/><rect x="72" y="17" width="43" height="34" rx="7"/>
+                <rect x="123" y="17" width="43" height="34" rx="7"/><rect x="174" y="17" width="43" height="34" rx="7"/>
+                <rect x="225" y="17" width="43" height="34" rx="7"/><rect x="276" y="17" width="83" height="34" rx="7"/>
+              </g>
+              <text x="42" y="41" text-anchor="middle" fill="#256c48" font-size="20" font-weight="900">ㄱ</text>
+              <text x="93" y="41" text-anchor="middle" fill="#256c48" font-size="20" font-weight="900">ㅏ</text>
+              <text x="144" y="41" text-anchor="middle" fill="#256c48" font-size="20" font-weight="900">요</text>
+              <text x="195" y="41" text-anchor="middle" fill="#256c48" font-size="20" font-weight="900">미</text>
+              <text x="246" y="41" text-anchor="middle" fill="#256c48" font-size="20" font-weight="900">★</text>
+            </g>
+          </svg>
+        </div>
+        <div class="content">
+          <div class="title-row">
+            <h2 class="game-title">타이핑 포레스트</h2>
+            <span class="number" aria-hidden="true">01</span>
+          </div>
+          <p class="description">요정과 함께 숲을 가꾸고 동물 친구를 만나며 타이핑 실력을 키워요.</p>
+          <a class="play-button" href="TypingForest.html" aria-label="타이핑 포레스트 시작하기">
+            숲으로 들어가기 <span class="arrow" aria-hidden="true">→</span>
+          </a>
+        </div>
+      </article>
+
+      <article class="game-card quest">
+        <div class="badge">⚔️ 모험 타이핑</div>
+        <div class="art">
+          <svg viewBox="0 0 800 450" role="img" aria-label="용감한 용사가 몬스터와 타이핑 대결을 하는 모습">
+            <defs>
+              <linearGradient id="questSky" x1="0" y1="0" x2="0" y2="1">
+                <stop stop-color="#202453"/>
+                <stop offset=".6" stop-color="#48295c"/>
+                <stop offset="1" stop-color="#703d54"/>
+              </linearGradient>
+              <linearGradient id="questGround" x1="0" y1="0" x2="1" y2="0">
+                <stop stop-color="#252a54"/><stop offset=".5" stop-color="#33305b"/><stop offset="1" stop-color="#252a54"/>
+              </linearGradient>
+              <filter id="questGlow"><feGaussianBlur stdDeviation="8"/></filter>
+            </defs>
+            <rect width="800" height="450" fill="url(#questSky)"/>
+            <circle cx="118" cy="83" r="42" fill="#ffe29b" opacity=".88"/>
+            <circle cx="118" cy="83" r="68" fill="#ffc963" opacity=".14" filter="url(#questGlow)"/>
+            <g fill="#151a3c">
+              <path d="M0 247h105v-67h38v67h74v-92h42v92h81v-53h46v53h76v-81h39v81h84v-48h43v48h172v203H0z"/>
+              <path d="M30 182h25v-45h19v45h25v65H30zm557 17h25v-54h19v54h26v48h-70z"/>
+            </g>
+            <path d="M0 345q105-27 210 0t210 0 210 0 170 0v105H0z" fill="url(#questGround)"/>
+            <g transform="translate(144 165)">
+              <path d="m104 21 35 58-33 7-21-48z" fill="#b8c7ea"/>
+              <path d="m111 17 13-10 30 55-15 17z" fill="#f4f7ff"/>
+              <rect x="95" y="79" width="15" height="49" rx="7" fill="#a86535"/>
+              <circle cx="57" cy="59" r="42" fill="#ffd09d"/>
+              <path d="M18 63q0-57 44-57 46 0 42 60L86 47q-24 13-53-4z" fill="#473756"/>
+              <rect x="27" y="53" width="61" height="26" rx="8" fill="#899bd0"/>
+              <rect x="38" y="61" width="14" height="7" rx="3" fill="#d9f2ff"/><rect x="65" y="61" width="14" height="7" rx="3" fill="#d9f2ff"/>
+              <path d="M17 102q42-29 83 0l15 112H1z" fill="#5573bd"/>
+              <path d="m21 116 37 28 37-28" fill="none" stroke="#f4d05d" stroke-width="8"/>
+              <rect x="-5" y="144" width="122" height="21" rx="9" fill="#34446f"/>
+              <path d="m20 213-13 40h37l14-40zm73 0 14 40h37l-27-40z" fill="#49352c"/>
+              <path d="m-12 106-29 37 22 13 29-24z" fill="#ffd09d"/>
+              <path d="m111 107 23 35-21 14-21-24z" fill="#ffd09d"/>
+            </g>
+            <g transform="translate(540 246)">
+              <ellipse cx="72" cy="97" rx="75" ry="57" fill="#7e42c5"/>
+              <path d="M6 91q14-75 66-75 53 0 67 75-22-17-40-7-28 14-51-2-20-13-42 9z" fill="#9b50e7"/>
+              <path d="m36 18 13-31 17 34zm59 2 18-30 12 38z" fill="#9b50e7"/>
+              <rect x="35" y="81" width="18" height="20" rx="5" fill="#ffdf50"/>
+              <rect x="94" y="81" width="18" height="20" rx="5" fill="#ffdf50"/>
+              <path d="M58 119q16 13 31 0" fill="none" stroke="#37214f" stroke-width="7" stroke-linecap="round"/>
+            </g>
+            <g transform="translate(293 72)">
+              <rect width="222" height="70" rx="18" fill="#fff8df"/>
+              <path d="m99 70 12 15 13-15" fill="#fff8df"/>
+              <text x="111" y="45" text-anchor="middle" fill="#51365f" font-size="28" font-weight="900">용기</text>
+            </g>
+            <g transform="translate(331 372)">
+              <rect width="138" height="18" rx="9" fill="#171a37"/>
+              <rect width="101" height="18" rx="9" fill="#ffbd3f"/>
+              <circle cx="148" cy="9" r="5" fill="#fff3a0"/>
+            </g>
+          </svg>
+        </div>
+        <div class="content">
+          <div class="title-row">
+            <h2 class="game-title">타이핑 퀘스트</h2>
+            <span class="number" aria-hidden="true">02</span>
+          </div>
+          <p class="description">정확한 타이핑으로 몬스터를 물리치고 장비를 모아 멋진 용사로 성장해요.</p>
+          <a class="play-button" href="TypeQuest.html" aria-label="타이핑 퀘스트 시작하기">
+            모험 시작하기 <span class="arrow" aria-hidden="true">→</span>
+          </a>
+        </div>
+      </article>
+    </section>
+
+    <footer><span aria-hidden="true">⌨️</span> 천천히, 정확하게, 즐겁게!</footer>
+  </main>
+</body>
+</html>
